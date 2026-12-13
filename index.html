@@ -74,6 +74,21 @@ html[data-size="l"] body{font-size:17px}
 .sec-body .row{padding:11px 0}
 .pad{padding:8px 0 10px;display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--line)}
 .empty{padding:16px 0;text-align:center;color:var(--muted)}
+.sec-link{width:100%;display:flex;align-items:center;gap:10px;padding:14px 0;background:none;border:0;color:var(--text);font:inherit;font-weight:600;cursor:pointer;text-align:left}
+.sec-link .sec-title{flex:1}
+.chev-r{color:var(--muted);font-size:20px;line-height:1}
+.donut-wrap{position:relative;width:150px;height:150px;margin:8px auto 14px}
+.donut-wrap svg{display:block}
+.donut-c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.donut-c b{font-size:22px;font-weight:700}
+.donut-c span{font-size:12px;color:var(--muted)}
+.fund{padding:12px 0;border-top:1px solid var(--line)}
+.fund:first-of-type{border-top:0}
+.fund-top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:600}
+.fund-name{display:flex;align-items:center;gap:8px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sq{width:9px;height:9px;border-radius:3px;display:inline-block;flex:none}
+.fund .bar{margin-top:8px}
+.fund-sub{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:6px}
 .btn{width:100%;border:1px solid var(--line);background:var(--surface);color:var(--text);padding:13px;border-radius:14px;font-family:inherit;font-weight:600;font-size:15px;cursor:pointer;margin-top:4px}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
 .btn.ghost{background:transparent;color:var(--accent);border-style:dashed}
@@ -167,7 +182,22 @@ const fmt = n => '₹' + Math.round(n).toLocaleString('en-IN');
 const pct = n => { const v = plan.salary > 0 ? n / plan.salary * 100 : 0; return v > 0 && v < 1 ? '<1' : Math.round(v); };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
+function emergencyHome(){
+  const S = sum(plan.emergency,'saved'), T = plan.emergencyTarget || 0;
+  const p = T > 0 ? Math.min(100, S / T * 100) : 0;
+  const pctTxt = p > 0 && p < 1 ? '<1%' : Math.floor(p) + '%';
+  return `<details class="sec" data-sec="emergency" ${openSecs.emergency ? 'open' : ''}>
+    <summary><span class="sec-title lbl-ic">${ic('shield')}Emergency fund</span><span class="badge">${plan.emergency.length}</span></summary>
+    <div class="sec-body">
+      <div class="pad" style="border-top:0"><span class="muted">${fmt(S)} of ${fmt(T)}</span><span class="num">${pctTxt} saved</span></div>
+      <button class="btn ghost" data-act="add" data-k="emergency">+ Add fund</button>
+      <button class="btn ghost" data-act="go-stats">View details in Stats</button>
+    </div>
+  </details>`;
+}
+
 function sectionHtml(k){
+  if(k === 'emergency') return emergencyHome();
   const S = SEC[k], items = plan[k];
   const total = k === 'emergency' ? fmt(sum(items,'saved')) + ' of ' + fmt(plan.emergencyTarget)
               : k === 'goals' ? items.length + ' goals' : fmt(sum(items,'amount'));
@@ -208,6 +238,47 @@ function homeView(){
     ${['expenses','investments','emergency','goals'].map(sectionHtml).join('')}`;
 }
 
+const FUND_COLORS = ['#5b9dff','#34d399','#f59e0b','#a78bfa','#f472b6','#22d3ee'];
+function emergencyCard(remaining, months){
+  const T = plan.emergencyTarget || 0;
+  const S = sum(plan.emergency,'saved');
+  const pctAll = T > 0 ? Math.min(100, S / T * 100) : 0;
+  const R = 58, C = 2 * Math.PI * R;
+  let offset = 0;
+  const arcs = plan.emergency.map((it, i) => {
+    const len = T > 0 ? Math.min(100, it.saved / T * 100) / 100 * C : 0;
+    const seg = `<circle cx="70" cy="70" r="${R}" fill="none" stroke="${FUND_COLORS[i % FUND_COLORS.length]}" stroke-width="16" stroke-dasharray="${len} ${C}" stroke-dashoffset="${-offset}"/>`;
+    offset += len;
+    return seg;
+  }).join('');
+  const rows = plan.emergency.map((it, i) => {
+    const p = it.target > 0 ? Math.min(100, it.saved / it.target * 100) : 0;
+    const color = FUND_COLORS[i % FUND_COLORS.length];
+    const pctTxt = p > 0 && p < 1 ? '<1%' : Math.floor(p) + '%';
+    const done = it.target > 0 && it.saved >= it.target;
+    return `<div class="fund" data-act="open" data-k="emergency" data-i="${i}" style="cursor:pointer">
+      <div class="fund-top"><span class="fund-name"><i class="sq" style="background:${color}"></i>${esc(it.name)}</span><span class="num">${fmt(it.saved)}</span></div>
+      <div class="bar"><i style="width:${p}%;background:${color}"></i></div>
+      <div class="fund-sub"><span>Target ${fmt(it.target)}</span><span>${done ? '<span class="up">Done</span>' : pctTxt + ' of target'}</span></div>
+    </div>`;
+  }).join('');
+  return `
+    <div class="group-h"><b>Emergency fund vs target</b></div>
+    <div class="sec"><div class="sec-body">
+      <div class="donut-wrap">
+        <svg viewBox="0 0 140 140" width="150" height="150" style="transform:rotate(-90deg)">
+          <circle cx="70" cy="70" r="${R}" fill="none" stroke="var(--line)" stroke-width="16"/>
+          ${arcs}
+        </svg>
+        <div class="donut-c"><b>${Math.floor(pctAll)}%</b><span>saved</span></div>
+      </div>
+      ${rows}
+      <button class="btn ghost" data-act="add" data-k="emergency">+ Add fund</button>
+      <div class="pad"><span class="muted">Still needed</span><span class="num">${fmt(remaining)}</span></div>
+      ${plan.topUp > 0 ? `<div class="pad"><span class="muted">Time at ${fmt(plan.topUp)} a month</span><span class="num">${remaining > 0 ? months + ' months' : 'Done'}</span></div>` : ''}
+    </div></div>`;
+}
+
 function statsView(){
   const spent = sum(plan.expenses,'amount'), inv = sum(plan.investments,'amount');
   const left = plan.salary - spent - inv;
@@ -220,12 +291,7 @@ function statsView(){
     <div class="sec"><div class="sec-body">
       ${row('Spent', fmt(spent))}${row('Invested', fmt(inv))}${row('Surplus', fmt(left))}
     </div></div>
-    <div class="group-h"><b>Emergency fund: left to save</b></div>
-    <div class="sec"><div class="sec-body">
-      ${row('Total still needed', fmt(remaining))}
-      ${plan.topUp > 0 ? row('Time at ' + fmt(plan.topUp) + ' a month', remaining > 0 ? months + ' months' : 'Done') : ''}
-      ${plan.emergency.map(it => it.target > 0 && it.saved >= it.target ? row(esc(it.name), '<span class="up">Done</span>') : row(esc(it.name), fmt(Math.max(0, it.target - it.saved)) + ' left')).join('')}
-    </div></div>`;
+    ${emergencyCard(remaining, months)}`;
 }
 
 function settingsView(){
@@ -305,6 +371,7 @@ document.addEventListener('click', e => {
       render();
       return openEditor({k, i: plan[k].length - 1});
     }
+    case 'go-stats': tab = 'stats'; render(); window.scrollTo(0,0); return;
     case 'done': return closeSheet();
     case 'delete': plan[editing.k].splice(editing.i, 1); return closeSheet();
     case 'reset':
