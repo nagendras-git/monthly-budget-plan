@@ -318,12 +318,25 @@ async function exportBackup(){
   const json = JSON.stringify({ app: 'monthly-budget', version: 1, exportedAt: new Date().toISOString(), plan }, null, 2);
   const filename = 'monthly-budget-backup-' + new Date().toISOString().slice(0, 10) + '.json';
   backupText = json;
-  let saved = false;
+  let saved = false, why = '', fallback = false;
   try{
     const dl = await window.claude.use('downloads');
     if(dl){ await dl.save({ filename, data: json }); saved = true; }
-  }catch(e){}
-  backupMsg = saved ? 'Backup file saved.' : 'Copy the text above and keep it in a notes app or email it to yourself.';
+    else { fallback = true; why = 'Saving files is not available in this view.'; }
+  }catch(e){
+    if(e && e.code === 'declined'){ why = 'Saving was cancelled.'; }
+    else { fallback = true; why = 'Could not save the file' + (e && e.code ? ' (' + e.code + ')' : '') + '.'; }
+  }
+  if(fallback){
+    try{
+      const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+      const a = document.createElement('a');
+      a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      saved = true;
+    }catch(e){}
+  }
+  backupMsg = saved ? 'Backup file saved.' : why + ' Copy the text above and keep it in a notes app.';
   render();
 }
 
