@@ -126,7 +126,8 @@ const SEC = {
   expenses:    { t: 'Expenses', one: 'expense', add: 'Add expense', f: { name: ['Name','text'], amount: ['Amount','number'] }, blank: { name: 'New expense', amount: 0 } },
   investments: { t: 'Investments', one: 'investment', add: 'Add investment', f: { name: ['Name','text'], amount: ['Amount','number'] }, blank: { name: 'New investment', amount: 0 } },
   emergency:   { t: 'Emergency fund', one: 'fund', add: 'Add fund', f: { name: ['Fund','text'], target: ['Target','number'], saved: ['Saved so far','number'] }, blank: { name: 'New fund', target: 0, saved: 0 } },
-  goals:       { t: 'Goals', one: 'goal', add: 'Add goal', f: { name: ['Goal','text'] }, blank: { name: 'New goal' } }
+  goals:       { t: 'Goals', one: 'goal', add: 'Add goal', f: { name: ['Goal','text'], target: ['Target amount','number'], saved: ['Saved so far','number'], date: ['Target month','month'] }, blank: { name: 'New goal', target: 0, saved: 0, date: '' } },
+  notes:       { t: 'Notes', one: 'note', add: 'Add note', f: { name: ['Note','text'] }, blank: { name: 'New note' } }
 };
 const FIELDS = {
   salary: ['Monthly salary','number'], emergencyTarget: ['Emergency fund goal','number'],
@@ -161,8 +162,10 @@ function defaults(){
       {name:'Kotak Arbitrage',target:200000,saved:0},{name:'HDFC Balanced Advantage',target:400000,saved:0}
     ],
     goals: [
-      {name:'Debt-free lifestyle'},{name:'₹12L Emergency Fund'},{name:'₹65K Indian Equity SIPs'},{name:'₹10K International Equity'},
-      {name:'₹1.5L Annual PPF'},{name:"Son's Education"},{name:'Family Vacations'},{name:'Early Retirement'}
+      {name:"Son's Education",target:0,saved:0,date:''},{name:'Family Vacations',target:0,saved:0,date:''},{name:'Early Retirement',target:0,saved:0,date:''}
+    ],
+    notes: [
+      {name:'Debt-free lifestyle'},{name:'₹65K Indian Equity SIPs'},{name:'₹10K International Equity'},{name:'₹1.5L Annual PPF'}
     ]
   };
 }
@@ -171,6 +174,7 @@ function save(){ try{ localStorage.setItem(KEY, JSON.stringify(plan)); }catch(e)
 function savePrefs(){ try{ localStorage.setItem(PK, JSON.stringify(prefs)); }catch(e){} }
 
 let plan = load(KEY, defaults());
+migrate();
 let prefs = load(PK, {theme:'system', size:'m'});
 let tab = 'home';
 let openSecs = {expenses:true};
@@ -196,11 +200,36 @@ function emergencyHome(){
   </details>`;
 }
 
+const NOTE_NAMES = ['Debt-free lifestyle','₹65K Indian Equity SIPs','₹10K International Equity','₹1.5L Annual PPF'];
+function migrate(){
+  if(!Array.isArray(plan.notes)) plan.notes = [];
+  if(!Array.isArray(plan.goals)) plan.goals = [];
+  const measurable = [];
+  plan.goals.forEach(g => {
+    if(g.target !== undefined){ measurable.push(g); return; }
+    if(/emergency fund/i.test(g.name)) return; // tracked in the Emergency fund section
+    if(NOTE_NAMES.includes(g.name)){
+      if(!plan.notes.some(n => n.name === g.name)) plan.notes.push({ name: g.name });
+      return;
+    }
+    measurable.push({ name: g.name, target: 0, saved: 0, date: '' });
+  });
+  plan.goals = measurable;
+}
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function monthsUntil(ym){
+  if(!ym) return 0;
+  const [y, m] = ym.split('-').map(Number), n = new Date();
+  return (y * 12 + (m - 1)) - (n.getFullYear() * 12 + n.getMonth());
+}
+function fmtMonth(ym){ const [y, m] = ym.split('-').map(Number); return MON[m - 1] + ' ' + y; }
+
 function sectionHtml(k){
   if(k === 'emergency') return emergencyHome();
   const S = SEC[k], items = plan[k];
   const total = k === 'emergency' ? fmt(sum(items,'saved')) + ' of ' + fmt(plan.emergencyTarget)
-              : k === 'goals' ? items.length + ' goals' : fmt(sum(items,'amount'));
+              : k === 'goals' ? fmt(sum(items,'saved')) + ' of ' + fmt(sum(items,'target'))
+              : k === 'notes' ? items.length + (items.length === 1 ? ' note' : ' notes') : fmt(sum(items,'amount'));
   const rows = items.map((it, i) => {
     let sub = 'Tap to edit', amt = '', bar = '';
     if(k === 'expenses' || k === 'investments'){ sub = pct(it.amount) + '% of salary'; amt = fmt(it.amount); }
@@ -208,6 +237,17 @@ function sectionHtml(k){
       const p = it.target > 0 ? Math.min(100, it.saved / it.target * 100) : 0;
       sub = fmt(it.saved) + ' of ' + fmt(it.target); amt = (p > 0 && p < 1 ? '<1' : Math.floor(p)) + '%';
       bar = `<div class="bar"><i style="width:${p}%"></i></div>`;
+    }
+    if(k === 'goals'){
+      const p = it.target > 0 ? Math.min(100, it.saved / it.target * 100) : 0;
+      const left = monthsUntil(it.date);
+      const need = it.target > 0 && it.date && left > 0 ? Math.max(0, (it.target - it.saved) / left) : 0;
+      sub = !(it.target > 0) ? 'Set a target amount'
+          : !it.date ? fmt(it.saved) + ' of ' + fmt(it.target)
+          : left > 0 ? 'By ' + fmtMonth(it.date) + ' · ' + fmt(need) + '/mo needed'
+          : 'Target month has passed';
+      amt = it.target > 0 ? Math.floor(p) + '%' : '';
+      bar = it.target > 0 ? `<div class="bar"><i style="width:${p}%"></i></div>` : '';
     }
     return `<div class="row" data-act="open" data-k="${k}" data-i="${i}"><div><div class="name">${esc(it.name)}</div><div class="sub">${sub}</div>${bar}</div><div class="num">${amt}</div></div>`;
   }).join('');
@@ -235,7 +275,7 @@ function homeView(){
         <div class="cell"><div class="label lbl-ic">${ic('clock')}Emergency cover</div><div class="gv">${cover <= 0 ? 'None yet' : cover < 1 ? (cover * 30 < 1 ? 'Under 1 day' : Math.round(cover * 30) + ' days') : cover.toFixed(1) + ' months'}</div></div>
       </div>
     </div>
-    ${['expenses','investments','emergency','goals'].map(sectionHtml).join('')}`;
+    ${['expenses','investments','emergency','goals','notes'].map(sectionHtml).join('')}`;
 }
 
 const FUND_COLORS = ['#5b9dff','#34d399','#f59e0b','#a78bfa','#f472b6','#22d3ee'];
