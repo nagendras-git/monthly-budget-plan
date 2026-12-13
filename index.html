@@ -294,6 +294,52 @@ function statsView(){
     ${emergencyCard(remaining, months)}`;
 }
 
+let backupMsg = '';
+let backupText = '';
+let importDraft = null;
+let restoreArmed = false;
+
+function backupSection(){
+  return `
+    <div class="group-h"><b>Backup</b></div>
+    <div class="sec"><div class="sec-body">
+      <div class="pad" style="border-top:0"><span class="muted">Save your plan to a file, or restore it on any device.</span></div>
+      <button class="btn ghost" data-act="export">Export backup</button>
+      <button class="btn ghost" data-act="pick-file">Import backup file</button>
+      <input type="file" id="import-file" accept=".json,application/json" style="display:none">
+      ${importDraft ? `<div class="pad"><span class="muted">${esc(importDraft.summary)}</span></div>
+        <button class="btn primary" data-act="restore">${restoreArmed ? 'Tap again to replace my plan' : 'Restore this backup'}</button>` : ''}
+      ${backupText ? `<textarea readonly onclick="this.select()" style="width:100%;height:120px;margin-top:10px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:10px;font:12px ui-monospace,Menlo,monospace">${esc(backupText)}</textarea>` : ''}
+      ${backupMsg ? `<p class="foot" style="margin-top:10px">${esc(backupMsg)}</p>` : ''}
+    </div></div>`;
+}
+
+async function exportBackup(){
+  const json = JSON.stringify({ app: 'monthly-budget', version: 1, exportedAt: new Date().toISOString(), plan }, null, 2);
+  const filename = 'monthly-budget-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+  backupText = json;
+  let saved = false;
+  try{
+    const dl = await window.claude.use('downloads');
+    if(dl){ await dl.save({ filename, data: json }); saved = true; }
+  }catch(e){}
+  backupMsg = saved ? 'Backup file saved.' : 'Copy the text above and keep it in a notes app or email it to yourself.';
+  render();
+}
+
+function restoreBackup(){
+  if(!importDraft) return;
+  if(!restoreArmed){
+    restoreArmed = true; render();
+    setTimeout(() => { restoreArmed = false; if(tab === 'settings') render(); }, 3000);
+    return;
+  }
+  plan = importDraft.plan;
+  importDraft = null; restoreArmed = false;
+  backupMsg = 'Backup restored.';
+  render();
+}
+
 function settingsView(){
   const seg = (name, opts) => `<div class="seg">${opts.map(([v,l]) =>
     `<button data-pref="${name}" data-value="${v}" aria-pressed="${prefs[name] === v}">${l}</button>`).join('')}</div>`;
@@ -309,6 +355,7 @@ function settingsView(){
       ${rule('topUp','Monthly top-up', fmt(plan.topUp))}
       ${rule('withdrawal','Withdrawal order', esc(plan.withdrawal))}
     </div></div>
+    ${backupSection()}
     <button class="btn danger" data-act="reset" style="margin-top:14px">${armed ? 'Tap again to confirm' : 'Reset to starting plan'}</button>
     <p class="foot">Build Wealth • Enjoy Life • Stay Debt-Free</p>`;
 }
@@ -352,6 +399,29 @@ document.addEventListener('input', e => {
   render();
 });
 
+document.addEventListener('change', e => {
+  if(e.target.id !== 'import-file') return;
+  const file = e.target.files && e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try{
+      const obj = JSON.parse(reader.result);
+      const p = obj && obj.plan ? obj.plan : obj;
+      if(!p || typeof p.salary !== 'number' || ['expenses','investments','emergency','goals'].some(k => !Array.isArray(p[k]))) throw new Error('invalid');
+      importDraft = { plan: { ...defaults(), ...p }, summary: `Ready to restore: ${p.expenses.length} expenses, ${p.investments.length} investments, ${p.emergency.length} emergency funds, ${p.goals.length} goals.` };
+      backupMsg = '';
+    }catch(err){
+      importDraft = null;
+      backupMsg = 'That file is not a valid backup.';
+    }
+    restoreArmed = false;
+    render();
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+});
+
 document.addEventListener('toggle', e => {
   if(e.target.dataset && e.target.dataset.sec) openSecs[e.target.dataset.sec] = e.target.open;
 }, true);
@@ -372,6 +442,9 @@ document.addEventListener('click', e => {
       return openEditor({k, i: plan[k].length - 1});
     }
     case 'go-stats': tab = 'stats'; render(); window.scrollTo(0,0); return;
+    case 'export': exportBackup(); return;
+    case 'pick-file': document.getElementById('import-file').click(); return;
+    case 'restore': restoreBackup(); return;
     case 'done': return closeSheet();
     case 'delete': plan[editing.k].splice(editing.i, 1); return closeSheet();
     case 'reset':
