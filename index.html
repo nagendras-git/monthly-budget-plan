@@ -224,7 +224,7 @@ function statsView(){
     <div class="sec"><div class="sec-body">
       ${row('Total still needed', fmt(remaining))}
       ${plan.topUp > 0 ? row('Time at ' + fmt(plan.topUp) + ' a month', remaining > 0 ? months + ' months' : 'Done') : ''}
-      ${plan.emergency.map(it => row(esc(it.name), fmt(Math.max(0, it.target - it.saved)) + ' left')).join('')}
+      ${plan.emergency.map(it => it.target > 0 && it.saved >= it.target ? row(esc(it.name), '<span class="up">Done</span>') : row(esc(it.name), fmt(Math.max(0, it.target - it.saved)) + ' left')).join('')}
     </div></div>`;
 }
 
