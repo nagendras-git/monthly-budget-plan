@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0d10">
+<title>Monthly Budget Plan</title>
+<meta name="claude:search" content="Monthly budget plan: salary, expenses, investments, emergency fund and goals with left-this-month summary, stats and settings. Editable items, light and dark theme, text size.">
+<style>
+:root{
+  --bg:#f5f6f8;--surface:#ffffff;--line:#e5e7eb;--text:#111827;--muted:#4b5563;
+  --accent:#2563eb;--up:#059669;--down:#dc2626;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b0d10;--surface:#15181d;--line:#242932;--text:#eef0f3;--muted:#a3acbb;
+    --accent:#5b9dff;--up:#34d399;--down:#f87171;color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b0d10;--surface:#15181d;--line:#242932;--text:#eef0f3;--muted:#a3acbb;
+  --accent:#5b9dff;--up:#34d399;--down:#f87171;color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--text);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+html[data-size="s"] body{font-size:13px}
+html[data-size="l"] body{font-size:17px}
+.app{max-width:440px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 22px) 16px calc(env(safe-area-inset-bottom,0px) + 110px)}
+.top{margin-bottom:14px}
+.label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.title{font-size:24px;font-weight:700;letter-spacing:-.01em;margin-top:2px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+.big{font-size:38px;font-weight:700;letter-spacing:-.02em;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+.up{color:var(--up)}
+.down{color:var(--down)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line);cursor:pointer}
+.row:first-child{border-top:0}
+.row>div:first-child{flex:1;min-width:0}
+.name{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sub{font-size:12px;color:var(--muted);margin-top:2px}
+.num{font-weight:600;font-variant-numeric:tabular-nums;text-align:right;flex-shrink:0}
+.bar{height:6px;background:var(--line);border-radius:999px;overflow:hidden;margin-top:8px}
+.bar>i{display:block;height:100%;background:var(--accent);border-radius:999px}
+.group-h{display:flex;justify-content:space-between;align-items:baseline;margin:18px 4px 8px}
+.group-h b{font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.seg{display:flex;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px;margin:0 0 10px}
+.seg button{flex:1;border:0;background:transparent;color:var(--muted);padding:8px 10px;border-radius:999px;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--text);color:var(--surface)}
+.metrics{background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-bottom:14px}
+.metrics .hero{padding:16px 16px 14px}
+.metrics .grid{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}
+.metrics .cell{padding:13px 14px;cursor:pointer}
+.metrics .cell:nth-child(odd){border-right:1px solid var(--line)}
+.metrics .cell:nth-child(n+3){border-top:1px solid var(--line)}
+.gv{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:4px}
+.sec{background:var(--surface);border:1px solid var(--line);border-radius:16px;margin-bottom:10px;padding:0 14px}
+.sec summary{list-style:none;display:flex;align-items:center;gap:10px;padding:14px 0;cursor:pointer;font-weight:600}
+.sec summary::-webkit-details-marker{display:none}
+.sec summary::after{content:"";margin-left:auto;width:7px;height:7px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .2s;flex-shrink:0}
+.sec[open] summary::after{transform:rotate(-135deg)}
+.sec[open] summary{border-bottom:1px solid var(--line)}
+.sec-title{flex:1}
+.badge{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;color:var(--accent);min-width:28px;text-align:center}
+.sec-body{padding:4px 0 6px}
+.sec-body .row{padding:11px 0}
+.pad{padding:8px 0 10px;display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--line)}
+.empty{padding:16px 0;text-align:center;color:var(--muted)}
+.btn{width:100%;border:1px solid var(--line);background:var(--surface);color:var(--text);padding:13px;border-radius:14px;font-family:inherit;font-weight:600;font-size:15px;cursor:pointer;margin-top:4px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.ghost{background:transparent;color:var(--accent);border-style:dashed}
+.btn.danger{color:var(--down);background:transparent}
+.foot{font-size:12px;color:var(--muted);text-align:center;margin:20px 0 0;line-height:1.6}
+.nav{position:fixed;left:50%;transform:translateX(-50%);width:100%;max-width:440px;bottom:0;background:var(--surface);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 2px calc(env(safe-area-inset-bottom,0px) + 6px);z-index:5}
+.nav button{flex:1;background:none;border:0;color:var(--muted);font-family:inherit;font-size:10.5px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:4px 0;min-width:0}
+.nav button.on{color:var(--accent)}
+.nav svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sheet-wrap{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;align-items:flex-end;justify-content:center;z-index:10}
+.sheet-wrap.open{display:flex}
+.sheet{background:var(--surface);width:100%;max-width:440px;border-radius:20px 20px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom,0px) + 18px);max-height:90vh;overflow:auto}
+.sheet h2{font-size:18px;margin:0 0 12px}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px;font-weight:600}
+.field input{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text);font-family:inherit;font-size:16px}
+</style>
+</head>
+<body>
+<div class="app"><div id="view"></div></div>
+
+<nav class="nav" id="nav">
+  <button data-tab="home"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg>Home</button>
+  <button data-tab="stats"><svg viewBox="0 0 24 24"><path d="M6 20V10M12 20V4M18 20v-7"/></svg>Stats</button>
+  <button data-tab="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>
+</nav>
+
+<div class="sheet-wrap" id="wrap"><div class="sheet" id="sheet"></div></div>
+
+<script>
+const KEY = 'monthly-financial-plan-v1';
+const PK = 'monthly-financial-plan-prefs';
+
+const SEC = {
+  expenses:    { t: 'Expenses', one: 'expense', add: 'Add expense', f: { name: ['Name','text'], amount: ['Amount','number'] }, blank: { name: 'New expense', amount: 0 } },
+  investments: { t: 'Investments', one: 'investment', add: 'Add investment', f: { name: ['Name','text'], amount: ['Amount','number'] }, blank: { name: 'New investment', amount: 0 } },
+  emergency:   { t: 'Emergency fund', one: 'fund', add: 'Add fund', f: { name: ['Fund','text'], target: ['Target','number'], saved: ['Saved so far','number'] }, blank: { name: 'New fund', target: 0, saved: 0 } },
+  goals:       { t: 'Goals', one: 'goal', add: 'Add goal', f: { name: ['Goal','text'] }, blank: { name: 'New goal' } }
+};
+const FIELDS = {
+  salary: ['Monthly salary','number'], emergencyTarget: ['Emergency fund goal','number'],
+  topUp: ['Monthly top-up','number'], withdrawal: ['Withdrawal order','text']
+};
+
+function defaults(){
+  return {
+    salary: 207166, topUp: 20000, emergencyTarget: 1200000,
+    withdrawal: 'Savings/FDs → Arbitrage → Balanced Advantage',
+    expenses: [
+      {name:'Rent + Maintenance',amount:36392},{name:'Household',amount:20000},{name:'Electricity',amount:2000},
+      {name:'Milk',amount:2500},{name:'Water',amount:1000},{name:'Term Insurance',amount:4868},
+      {name:'Office Travel',amount:3000},{name:'School Fees',amount:10000},{name:'Vacation',amount:5000},{name:'Outside Food',amount:2000}
+    ],
+    investments: [
+      {name:'ICICI Nifty 50',amount:16250},{name:'ICICI Nifty Next 50',amount:16250},{name:'Motilal Oswal Midcap 150',amount:16250},
+      {name:'Bandhan Small Cap',amount:16250},{name:'VOO (S&P 500)',amount:10000},{name:'Kotak Arbitrage',amount:20000},{name:'PPF',amount:12500}
+    ],
+    emergency: [
+      {name:'IDFC FIRST Savings',target:200000,saved:0},{name:'Small Finance Bank FDs',target:400000,saved:0},
+      {name:'Kotak Arbitrage',target:200000,saved:0},{name:'HDFC Balanced Advantage',target:400000,saved:0}
+    ],
+    goals: [
+      {name:'Debt-free lifestyle'},{name:'₹12L Emergency Fund'},{name:'₹65K Indian Equity SIPs'},{name:'₹10K International Equity'},
+      {name:'₹1.5L Annual PPF'},{name:"Son's Education"},{name:'Family Vacations'},{name:'Early Retirement'}
+    ]
+  };
+}
+function load(key, fb){ try{ const s = JSON.parse(localStorage.getItem(key)); if(s) return {...fb, ...s}; }catch(e){} return fb; }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(plan)); }catch(e){} }
+function savePrefs(){ try{ localStorage.setItem(PK, JSON.stringify(prefs)); }catch(e){} }
+
+let plan = load(KEY, defaults());
+let prefs = load(PK, {theme:'system', size:'m'});
+let tab = 'home';
+let openSecs = {expenses:true};
+let editing = null;
+let armed = false;
+
+const sum = (list, f) => list.reduce((t, it) => t + (Number(it[f]) || 0), 0);
+const fmt = n => '₹' + Math.round(n).toLocaleString('en-IN');
+const pct = n => { const v = plan.salary > 0 ? n / plan.salary * 100 : 0; return v > 0 && v < 1 ? '<1' : Math.round(v); };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function sectionHtml(k){
+  const S = SEC[k], items = plan[k];
+  const total = k === 'emergency' ? fmt(sum(items,'saved')) + ' of ' + fmt(plan.emergencyTarget)
+              : k === 'goals' ? items.length + ' goals' : fmt(sum(items,'amount'));
+  const rows = items.map((it, i) => {
+    let sub = 'Tap to edit', amt = '', bar = '';
+    if(k === 'expenses' || k === 'investments'){ sub = pct(it.amount) + '% of salary'; amt = fmt(it.amount); }
+    if(k === 'emergency'){
+      const p = it.target > 0 ? Math.min(100, it.saved / it.target * 100) : 0;
+      sub = fmt(it.saved) + ' of ' + fmt(it.target); amt = (p > 0 && p < 1 ? '<1' : Math.floor(p)) + '%';
+      bar = `<div class="bar"><i style="width:${p}%"></i></div>`;
+    }
+    return `<div class="row" data-act="open" data-k="${k}" data-i="${i}"><div><div class="name">${esc(it.name)}</div><div class="sub">${sub}</div>${bar}</div><div class="num">${amt}</div></div>`;
+  }).join('');
+  return `<details class="sec" data-sec="${k}" ${openSecs[k] ? 'open' : ''}>
+    <summary><span class="sec-title">${S.t}</span><span class="badge">${items.length}</span></summary>
+    <div class="sec-body">${rows || '<div class="empty">Nothing here yet.</div>'}
+      <div class="pad"><span class="muted">Total</span><span class="num">${total}</span></div>
+      <button class="btn ghost" data-act="add" data-k="${k}">+ ${S.add}</button>
+    </div></details>`;
+}
+
+function homeView(){
+  const spent = sum(plan.expenses,'amount'), inv = sum(plan.investments,'amount');
+  const saved = sum(plan.emergency,'saved'), left = plan.salary - spent - inv;
+  const cover = spent > 0 ? saved / spent : 0;
+  return `
+    <div class="top"><div class="label">Household</div><div class="title">Monthly Budget Plan</div></div>
+    <div class="metrics">
+      <div class="hero"><div class="label">Left this month</div>
+        <div class="big ${left < 0 ? 'down' : 'up'}">${fmt(left)}</div></div>
+      <div class="grid">
+        <div class="cell" data-act="edit-field" data-k="salary"><div class="label">Salary</div><div class="gv">${fmt(plan.salary)}</div></div>
+        <div class="cell"><div class="label">Invested</div><div class="gv" style="color:var(--accent)">${fmt(inv)}</div></div>
+        <div class="cell"><div class="label">Emergency fund</div><div class="gv up">${fmt(saved)}</div></div>
+        <div class="cell"><div class="label">Emergency cover</div><div class="gv">${cover <= 0 ? 'None yet' : cover < 1 ? (cover * 30 < 1 ? 'Under 1 day' : Math.round(cover * 30) + ' days') : cover.toFixed(1) + ' months'}</div></div>
+      </div>
+    </div>
+    ${['expenses','investments','emergency','goals'].map(sectionHtml).join('')}`;
+}
+
+function statsView(){
+  const spent = sum(plan.expenses,'amount'), inv = sum(plan.investments,'amount');
+  const left = plan.salary - spent - inv;
+  const remaining = plan.emergency.reduce((t,it) => t + Math.max(0, it.target - it.saved), 0);
+  const months = plan.topUp > 0 ? Math.ceil(remaining / plan.topUp) : 0;
+  const row = (a, b) => `<div class="row" style="cursor:default"><div><div class="name">${a}</div></div><div class="num">${b}</div></div>`;
+  return `
+    <div class="top"><div class="label">Overview</div><div class="title">Stats</div></div>
+    <div class="group-h"><b>Where your money goes</b></div>
+    <div class="sec"><div class="sec-body">
+      ${row('Spent', fmt(spent))}${row('Invested', fmt(inv))}${row('Left this month', fmt(left))}
+    </div></div>
+    <div class="group-h"><b>Emergency fund: left to save</b></div>
+    <div class="sec"><div class="sec-body">
+      ${row('Total still needed', fmt(remaining))}
+      ${row('Time at ' + fmt(plan.topUp) + ' a month', remaining > 0 ? months + ' months' : 'Done')}
+      ${plan.emergency.map(it => row(esc(it.name), fmt(Math.max(0, it.target - it.saved)) + ' left')).join('')}
+    </div></div>`;
+}
+
+function settingsView(){
+  const seg = (name, opts) => `<div class="seg">${opts.map(([v,l]) =>
+    `<button data-pref="${name}" data-value="${v}" aria-pressed="${prefs[name] === v}">${l}</button>`).join('')}</div>`;
+  const rule = (k, label, val) => `<div class="row" data-act="edit-field" data-k="${k}"><div><div class="name">${label}</div></div><div class="num">${val}</div></div>`;
+  return `
+    <div class="top"><div class="label">Preferences</div><div class="title">Settings</div></div>
+    <div class="group-h"><b>Appearance</b></div>
+    <div class="card" style="padding:12px">${seg('theme',[['light','Light'],['dark','Dark'],['system','System']])}${seg('size',[['s','Small'],['m','Medium'],['l','Large']])}</div>
+    <div class="group-h"><b>Plan rules</b></div>
+    <div class="sec"><div class="sec-body">
+      ${rule('salary','Monthly salary', fmt(plan.salary))}
+      ${rule('emergencyTarget','Emergency fund goal', fmt(plan.emergencyTarget))}
+      ${rule('topUp','Monthly top-up', fmt(plan.topUp))}
+      ${rule('withdrawal','Withdrawal order', esc(plan.withdrawal))}
+    </div></div>
+    <button class="btn danger" data-act="reset" style="margin-top:14px">${armed ? 'Tap again to confirm' : 'Reset to starting plan'}</button>
+    <p class="foot">Build Wealth • Enjoy Life • Stay Debt-Free</p>`;
+}
+
+function render(){
+  document.getElementById('view').innerHTML = tab === 'home' ? homeView() : tab === 'stats' ? statsView() : settingsView();
+  document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  save();
+}
+
+function applyPrefs(){
+  const h = document.documentElement;
+  if(prefs.theme === 'system') h.removeAttribute('data-theme'); else h.dataset.theme = prefs.theme;
+  h.dataset.size = prefs.size;
+}
+
+function editorFields(){
+  if(editing.f){ const [label, type] = FIELDS[editing.f]; return [{f:editing.f, label, type}]; }
+  return Object.entries(SEC[editing.k].f).map(([f,[label,type]]) => ({f, label, type}));
+}
+function readField(f){ return editing.f ? plan[f] : plan[editing.k][editing.i][f]; }
+function writeField(f, v){ if(editing.f) plan[f] = v; else plan[editing.k][editing.i][f] = v; }
+
+function openEditor(opts){
+  editing = opts;
+  const title = opts.k ? 'Edit ' + SEC[opts.k].one : FIELDS[opts.f][0];
+  document.getElementById('sheet').innerHTML = `<h2>${title}</h2>` +
+    editorFields().map(({f,label,type}) =>
+      `<div class="field"><label for="ed-${f}">${label}</label><input id="ed-${f}" data-ed="${f}" type="${type}" ${type === 'number' ? 'inputmode="numeric"' : ''} value="${esc(readField(f))}"></div>`).join('') +
+    `<button class="btn primary" data-act="done">Done</button>` +
+    (opts.k ? `<button class="btn danger" data-act="delete">Delete</button>` : '');
+  document.getElementById('wrap').classList.add('open');
+}
+function closeSheet(){ document.getElementById('wrap').classList.remove('open'); editing = null; render(); }
+
+document.addEventListener('input', e => {
+  const f = e.target.dataset.ed;
+  if(!f || !editing) return;
+  writeField(f, e.target.type === 'number' ? (Number(e.target.value) || 0) : e.target.value);
+  render();
+});
+
+document.addEventListener('toggle', e => {
+  if(e.target.dataset && e.target.dataset.sec) openSecs[e.target.dataset.sec] = e.target.open;
+}, true);
+
+document.addEventListener('click', e => {
+  if(e.target.id === 'wrap'){ closeSheet(); return; }
+  const el = e.target.closest('[data-tab],[data-pref],[data-act]');
+  if(!el) return;
+  if(el.dataset.tab){ tab = el.dataset.tab; render(); window.scrollTo(0,0); return; }
+  if(el.dataset.pref){ prefs[el.dataset.pref] = el.dataset.value; savePrefs(); applyPrefs(); render(); return; }
+  switch(el.dataset.act){
+    case 'open': return openEditor({k: el.dataset.k, i: Number(el.dataset.i)});
+    case 'edit-field': return openEditor({f: el.dataset.k});
+    case 'add': {
+      const k = el.dataset.k;
+      plan[k].push({...SEC[k].blank}); openSecs[k] = true;
+      render();
+      return openEditor({k, i: plan[k].length - 1});
+    }
+    case 'done': return closeSheet();
+    case 'delete': plan[editing.k].splice(editing.i, 1); return closeSheet();
+    case 'reset':
+      if(!armed){ armed = true; render(); setTimeout(() => { armed = false; if(tab === 'settings') render(); }, 3000); return; }
+      armed = false; plan = defaults(); render(); return;
+  }
+});
+
+applyPrefs();
+render();
+</script>
+</body>
+</html>
