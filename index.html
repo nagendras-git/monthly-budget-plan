@@ -273,7 +273,7 @@ function emergencyCard(remaining, months){
         <div class="donut-c"><b>${Math.floor(pctAll)}%</b><span>saved</span></div>
       </div>
       ${rows}
-      <button class="btn ghost" data-act="add" data-k="emergency">+ Add fund</button>
+      <button class="btn ghost" data-act="add" data-k="emergency" style="margin-bottom:14px">+ Add fund</button>
       <div class="pad"><span class="muted">Still needed</span><span class="num">${fmt(remaining)}</span></div>
       ${plan.topUp > 0 ? `<div class="pad"><span class="muted">Time at ${fmt(plan.topUp)} a month</span><span class="num">${remaining > 0 ? months + ' months' : 'Done'}</span></div>` : ''}
     </div></div>`;
