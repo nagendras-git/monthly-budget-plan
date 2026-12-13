@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f6f8" id="tc">
+<title>Monthly Budget Plan</title>
+<link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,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">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Budget">
+<meta name="claude:search" content="Monthly budget plan: salary, expenses, investments, emergency fund and goals with left-this-month summary, stats and settings. Editable items, light and dark theme, text size.">
+<style>
+:root{
+  --bg:#f5f6f8;--surface:#ffffff;--line:#e5e7eb;--text:#111827;--muted:#4b5563;
+  --accent:#2563eb;--up:#059669;--down:#dc2626;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0d0d10;--surface:#141417;--line:#383850;--text:#f4f4fa;--muted:#b0b0cc;
+    --accent:#5b9dff;--up:#34d399;--down:#f87171;color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0d0d10;--surface:#141417;--line:#383850;--text:#f4f4fa;--muted:#b0b0cc;
+  --accent:#5b9dff;--up:#34d399;--down:#f87171;color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--text);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+html[data-size="s"] body{font-size:13px}
+html[data-size="l"] body{font-size:17px}
+.app{max-width:440px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 34px) 16px calc(env(safe-area-inset-bottom,0px) + 110px)}
+.top{margin-bottom:14px}
+.label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.title{font-size:24px;font-weight:700;letter-spacing:-.01em;margin-top:2px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+.big{font-size:38px;font-weight:700;letter-spacing:-.02em;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+.up{color:var(--up)}
+.down{color:var(--down)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line);cursor:pointer}
+.row:first-child{border-top:0}
+.row>div:first-child{flex:1;min-width:0}
+.name{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sub{font-size:12px;color:var(--muted);margin-top:2px}
+.num{font-weight:600;font-variant-numeric:tabular-nums;text-align:right;flex-shrink:1;max-width:62%;overflow-wrap:anywhere}
+.bar{height:6px;background:var(--line);border-radius:999px;overflow:hidden;margin-top:8px}
+.bar>i{display:block;height:100%;background:var(--accent);border-radius:999px}
+.group-h{display:flex;justify-content:space-between;align-items:baseline;margin:18px 4px 8px}
+.group-h b{font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.seg{display:flex;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px;margin:0 0 10px}
+.seg button{flex:1;border:0;background:transparent;color:var(--muted);padding:8px 10px;border-radius:999px;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--text);color:var(--surface)}
+.metrics{background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-bottom:14px}
+.metrics .hero{padding:16px 16px 14px}
+.metrics .grid{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}
+.metrics .cell{padding:13px 14px;cursor:pointer}
+.metrics .cell:nth-child(odd){border-right:1px solid var(--line)}
+.metrics .cell:nth-child(n+3){border-top:1px solid var(--line)}
+.gv{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:4px}
+.ic{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;color:var(--muted)}
+.lbl-ic{display:flex;align-items:center;gap:6px}
+.sec{background:var(--surface);border:1px solid var(--line);border-radius:16px;margin-bottom:10px;padding:0 14px}
+.sec summary{list-style:none;display:flex;align-items:center;gap:10px;padding:14px 0;cursor:pointer;font-weight:600}
+.sec summary::-webkit-details-marker{display:none}
+.sec summary::after{content:"";margin-left:auto;width:7px;height:7px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .2s;flex-shrink:0}
+.sec[open] summary::after{transform:rotate(-135deg)}
+.sec[open] summary{border-bottom:1px solid var(--line)}
+.sec-title{flex:1}
+.badge{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;color:var(--accent);min-width:28px;text-align:center}
+.sec-body{padding:4px 0 6px}
+.sec-body .row{padding:11px 0}
+.pad{padding:8px 0 10px;display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--line)}
+.empty{padding:16px 0;text-align:center;color:var(--muted)}
+.sec-link{width:100%;display:flex;align-items:center;gap:10px;padding:14px 0;background:none;border:0;color:var(--text);font:inherit;font-weight:600;cursor:pointer;text-align:left}
+.sec-link .sec-title{flex:1}
+.chev-r{color:var(--muted);font-size:20px;line-height:1}
+.donut-wrap{position:relative;width:150px;height:150px;margin:8px auto 14px}
+.donut-wrap svg{display:block}
+.donut-c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.donut-c b{font-size:22px;font-weight:700}
+.donut-c span{font-size:12px;color:var(--muted)}
+.fund{padding:12px 0;border-top:1px solid var(--line)}
+.fund:first-of-type{border-top:0}
+.fund-top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:600}
+.fund-name{display:flex;align-items:center;gap:8px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sq{width:9px;height:9px;border-radius:3px;display:inline-block;flex:none}
+.fund .bar{margin-top:8px}
+.fund-sub{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:6px}
+.btn{width:100%;border:1px solid var(--line);background:var(--surface);color:var(--text);padding:13px;border-radius:14px;font-family:inherit;font-weight:600;font-size:15px;cursor:pointer;margin-top:4px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.ghost{background:transparent;color:var(--accent);border-style:dashed}
+.btn.danger{color:var(--down);background:transparent}
+.foot{font-size:12px;color:var(--muted);text-align:center;margin:20px 0 0;line-height:1.6}
+.nav{position:fixed;left:50%;transform:translateX(-50%);width:100%;max-width:440px;bottom:0;background:var(--surface);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 2px calc(env(safe-area-inset-bottom,0px) + 6px);z-index:5}
+.nav button{flex:1;background:none;border:0;color:var(--muted);font-family:inherit;font-size:10.5px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:4px 0;min-width:0}
+.nav button.on{color:var(--accent)}
+.nav svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sheet-wrap{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;align-items:flex-end;justify-content:center;z-index:10}
+.sheet-wrap.open{display:flex}
+.sheet{background:var(--surface);width:100%;max-width:440px;border-radius:20px 20px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom,0px) + 18px);max-height:90vh;overflow:auto}
+.sheet h2{font-size:18px;margin:0 0 12px}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px;font-weight:600}
+.field input{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text);font-family:inherit;font-size:16px}
+</style>
+</head>
+<body>
+<div class="app"><div id="view"></div></div>
+
+<nav class="nav" id="nav">
+  <button data-tab="home"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg>Home</button>
+  <button data-tab="stats"><svg viewBox="0 0 24 24"><path d="M6 20V10M12 20V4M18 20v-7"/></svg>Stats</button>
+  <button data-tab="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>
+</nav>
+
+<div class="sheet-wrap" id="wrap"><div class="sheet" id="sheet"></div></div>
+
+<script>
+const KEY = 'monthly-financial-plan-v1';
+const PK = 'monthly-financial-plan-prefs';
+
+const SEC = {
+  expenses:    { t: 'Expenses', one: 'expense', add: 'Add expense', f: { name: ['Name','text'], amount: ['Amount','number'] }, blank: { name: 'New expense', amount: 0 } },
+  investments: { t: 'Investments', one: 'investment', add: 'Add investment', f: { name: ['Name','text'], amount: ['Amount','number'] }, blank: { name: 'New investment', amount: 0 } },
+  emergency:   { t: 'Emergency fund', one: 'fund', add: 'Add fund', f: { name: ['Fund','text'], target: ['Target','number'], saved: ['Saved so far','number'] }, blank: { name: 'New fund', target: 0, saved: 0 } },
+  goals:       { t: 'Goals', one: 'goal', add: 'Add goal', f: { name: ['Goal','text'], target: ['Target amount','number'], saved: ['Saved so far','number'], date: ['Target month','month'] }, blank: { name: 'New goal', target: 0, saved: 0, date: '' } },
+  notes:       { t: 'Notes', one: 'note', add: 'Add note', f: { name: ['Note','text'] }, blank: { name: 'New note' } }
+};
+const FIELDS = {
+  salary: ['Monthly salary','number'], emergencyTarget: ['Emergency fund goal','number'],
+  topUp: ['Monthly top-up','number'], withdrawal: ['Withdrawal order','text']
+};
+
+const ICONS = {
+  wallet:'<path d="M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/><path d="M3 7l12-4v4"/><circle cx="16.5" cy="13.5" r="1"/>',
+  trend:'<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',
+  shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  home:'<path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/>',
+  target:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>'
+};
+const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
+
+function defaults(){
+  return {
+    salary: 207166, topUp: 20000, emergencyTarget: 1200000,
+    withdrawal: 'Savings/FDs → Arbitrage → Balanced Advantage',
+    expenses: [
+      {name:'Rent + Maintenance',amount:36392},{name:'Household',amount:20000},{name:'Electricity',amount:2000},
+      {name:'Milk',amount:2500},{name:'Water',amount:1000},{name:'Term Insurance',amount:4868},
+      {name:'Office Travel',amount:3000},{name:'School Fees',amount:10000},{name:'Vacation',amount:5000},{name:'Outside Food',amount:2000}
+    ],
+    investments: [
+      {name:'ICICI Nifty 50',amount:16250},{name:'ICICI Nifty Next 50',amount:16250},{name:'Motilal Oswal Midcap 150',amount:16250},
+      {name:'Bandhan Small Cap',amount:16250},{name:'VOO (S&P 500)',amount:10000},{name:'Kotak Arbitrage',amount:20000},{name:'PPF',amount:12500}
+    ],
+    emergency: [
+      {name:'IDFC FIRST Savings',target:200000,saved:0},{name:'Small Finance Bank FDs',target:400000,saved:0},
+      {name:'Kotak Arbitrage',target:200000,saved:0},{name:'HDFC Balanced Advantage',target:400000,saved:0}
+    ],
+    goals: [
+      {name:"Son's Education",target:0,saved:0,date:''},{name:'Family Vacations',target:0,saved:0,date:''},{name:'Early Retirement',target:0,saved:0,date:''}
+    ],
+    notes: [
+      {name:'Debt-free lifestyle'},{name:'₹65K Indian Equity SIPs'},{name:'₹10K International Equity'},{name:'₹1.5L Annual PPF'}
+    ]
+  };
+}
+function load(key, fb){ try{ const s = JSON.parse(localStorage.getItem(key)); if(s) return {...fb, ...s}; }catch(e){} return fb; }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(plan)); }catch(e){} }
+function savePrefs(){ try{ localStorage.setItem(PK, JSON.stringify(prefs)); }catch(e){} }
+
+let plan = load(KEY, defaults());
+migrate();
+let prefs = load(PK, {theme:'system', size:'m'});
+let tab = 'home';
+let openSecs = {expenses:true};
+let editing = null;
+let armed = false;
+
+const sum = (list, f) => list.reduce((t, it) => t + (Number(it[f]) || 0), 0);
+const fmt = n => '₹' + Math.round(n).toLocaleString('en-IN');
+const pct = n => { const v = plan.salary > 0 ? n / plan.salary * 100 : 0; return v > 0 && v < 1 ? '<1' : Math.round(v); };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function emergencyHome(){
+  const S = sum(plan.emergency,'saved'), T = plan.emergencyTarget || 0;
+  const p = T > 0 ? Math.min(100, S / T * 100) : 0;
+  const pctTxt = p > 0 && p < 1 ? '<1%' : Math.floor(p) + '%';
+  return `<details class="sec" data-sec="emergency" ${openSecs.emergency ? 'open' : ''}>
+    <summary><span class="sec-title lbl-ic">${ic('shield')}Emergency fund</span><span class="badge">${plan.emergency.length}</span></summary>
+    <div class="sec-body">
+      <div class="pad" style="border-top:0"><span class="muted">${fmt(S)} of ${fmt(T)}</span><span class="num">${pctTxt} saved</span></div>
+      <button class="btn ghost" data-act="add" data-k="emergency">+ Add fund</button>
+      <button class="btn ghost" data-act="go-stats">View details in Stats</button>
+    </div>
+  </details>`;
+}
+
+const NOTE_NAMES = ['Debt-free lifestyle','₹65K Indian Equity SIPs','₹10K International Equity','₹1.5L Annual PPF'];
+function migrate(){
+  if(!Array.isArray(plan.notes)) plan.notes = [];
+  if(!Array.isArray(plan.goals)) plan.goals = [];
+  const measurable = [];
+  plan.goals.forEach(g => {
+    if(g.target !== undefined){ measurable.push(g); return; }
+    if(/emergency fund/i.test(g.name)) return; // tracked in the Emergency fund section
+    if(NOTE_NAMES.includes(g.name)){
+      if(!plan.notes.some(n => n.name === g.name)) plan.notes.push({ name: g.name });
+      return;
+    }
+    measurable.push({ name: g.name, target: 0, saved: 0, date: '' });
+  });
+  plan.goals = measurable;
+}
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function monthsUntil(ym){
+  if(!ym) return 0;
+  const [y, m] = ym.split('-').map(Number), n = new Date();
+  return (y * 12 + (m - 1)) - (n.getFullYear() * 12 + n.getMonth());
+}
+function fmtMonth(ym){ const [y, m] = ym.split('-').map(Number); return MON[m - 1] + ' ' + y; }
+
+function sectionHtml(k){
+  if(k === 'emergency') return emergencyHome();
+  const S = SEC[k], items = plan[k];
+  const total = k === 'emergency' ? fmt(sum(items,'saved')) + ' of ' + fmt(plan.emergencyTarget)
+              : k === 'goals' ? fmt(sum(items,'saved')) + ' of ' + fmt(sum(items,'target'))
+              : k === 'notes' ? items.length + (items.length === 1 ? ' note' : ' notes') : fmt(sum(items,'amount'));
+  const rows = items.map((it, i) => {
+    let sub = 'Tap to edit', amt = '', bar = '';
+    if(k === 'expenses' || k === 'investments'){ sub = pct(it.amount) + '% of salary'; amt = fmt(it.amount); }
+    if(k === 'emergency'){
+      const p = it.target > 0 ? Math.min(100, it.saved / it.target * 100) : 0;
+      sub = fmt(it.saved) + ' of ' + fmt(it.target); amt = (p > 0 && p < 1 ? '<1' : Math.floor(p)) + '%';
+      bar = `<div class="bar"><i style="width:${p}%"></i></div>`;
+    }
+    if(k === 'goals'){
+      const p = it.target > 0 ? Math.min(100, it.saved / it.target * 100) : 0;
+      const left = monthsUntil(it.date);
+      const need = it.target > 0 && it.date && left > 0 ? Math.max(0, (it.target - it.saved) / left) : 0;
+      sub = !(it.target > 0) ? 'Set a target amount'
+          : !it.date ? fmt(it.saved) + ' of ' + fmt(it.target)
+          : left > 0 ? 'By ' + fmtMonth(it.date) + ' · ' + fmt(need) + '/mo needed'
+          : 'Target month has passed';
+      amt = it.target > 0 ? Math.floor(p) + '%' : '';
+      bar = it.target > 0 ? `<div class="bar"><i style="width:${p}%"></i></div>` : '';
+    }
+    return `<div class="row" data-act="open" data-k="${k}" data-i="${i}"><div><div class="name">${esc(it.name)}</div><div class="sub">${sub}</div>${bar}</div><div class="num">${amt}</div></div>`;
+  }).join('');
+  return `<details class="sec" data-sec="${k}" ${openSecs[k] ? 'open' : ''}>
+    <summary><span class="sec-title lbl-ic">${ic(k === 'expenses' ? 'home' : k === 'investments' ? 'trend' : k === 'emergency' ? 'shield' : 'target')}${S.t}</span><span class="badge">${items.length}</span></summary>
+    <div class="sec-body">${rows || '<div class="empty">Nothing here yet.</div>'}
+      <div class="pad"><span class="muted">Total</span><span class="num">${total}</span></div>
+      <button class="btn ghost" data-act="add" data-k="${k}">+ ${S.add}</button>
+    </div></details>`;
+}
+
+function homeView(){
+  const spent = sum(plan.expenses,'amount'), inv = sum(plan.investments,'amount');
+  const saved = sum(plan.emergency,'saved'), left = plan.salary - spent - inv;
+  const cover = spent > 0 ? saved / spent : 0;
+  return `
+    <div class="top"><div class="title">Monthly Budget Plan</div></div>
+    <div class="metrics">
+      <div class="hero"><div class="label">Surplus</div>
+        <div class="big ${left < 0 ? 'down' : 'up'}">${fmt(left)}</div></div>
+      <div class="grid">
+        <div class="cell" data-act="edit-field" data-k="salary"><div class="label lbl-ic">${ic('wallet')}Salary</div><div class="gv">${fmt(plan.salary)}</div></div>
+        <div class="cell"><div class="label lbl-ic">${ic('trend')}Invested</div><div class="gv" style="color:var(--accent)">${fmt(inv)}</div></div>
+        <div class="cell"><div class="label lbl-ic">${ic('shield')}Emergency fund</div><div class="gv up">${fmt(saved)}</div></div>
+        <div class="cell"><div class="label lbl-ic">${ic('clock')}Emergency cover</div><div class="gv">${cover <= 0 ? 'None yet' : cover < 1 ? (cover * 30 < 1 ? 'Under 1 day' : Math.round(cover * 30) + ' days') : cover.toFixed(1) + ' months'}</div></div>
+      </div>
+    </div>
+    ${['expenses','investments','emergency','goals','notes'].map(sectionHtml).join('')}`;
+}
+
+const FUND_COLORS = ['#5b9dff','#34d399','#f59e0b','#a78bfa','#f472b6','#22d3ee'];
+function emergencyCard(remaining, months){
+  const T = plan.emergencyTarget || 0;
+  const S = sum(plan.emergency,'saved');
+  const pctAll = T > 0 ? Math.min(100, S / T * 100) : 0;
+  const R = 58, C = 2 * Math.PI * R;
+  let offset = 0;
+  const arcs = plan.emergency.map((it, i) => {
+    const len = T > 0 ? Math.min(100, it.saved / T * 100) / 100 * C : 0;
+    const seg = `<circle cx="70" cy="70" r="${R}" fill="none" stroke="${FUND_COLORS[i % FUND_COLORS.length]}" stroke-width="16" stroke-dasharray="${len} ${C}" stroke-dashoffset="${-offset}"/>`;
+    offset += len;
+    return seg;
+  }).join('');
+  const rows = plan.emergency.map((it, i) => {
+    const p = it.target > 0 ? Math.min(100, it.saved / it.target * 100) : 0;
+    const color = FUND_COLORS[i % FUND_COLORS.length];
+    const pctTxt = p > 0 && p < 1 ? '<1%' : Math.floor(p) + '%';
+    const done = it.target > 0 && it.saved >= it.target;
+    return `<div class="fund" data-act="open" data-k="emergency" data-i="${i}" style="cursor:pointer">
+      <div class="fund-top"><span class="fund-name"><i class="sq" style="background:${color}"></i>${esc(it.name)}</span><span class="num">${fmt(it.saved)}</span></div>
+      <div class="bar"><i style="width:${p}%;background:${color}"></i></div>
+      <div class="fund-sub"><span>Target ${fmt(it.target)}</span><span>${done ? '<span class="up">Done</span>' : pctTxt + ' of target'}</span></div>
+    </div>`;
+  }).join('');
+  return `
+    <div class="group-h"><b>Emergency fund vs target</b></div>
+    <div class="sec"><div class="sec-body">
+      <div class="donut-wrap">
+        <svg viewBox="0 0 140 140" width="150" height="150" style="transform:rotate(-90deg)">
+          <circle cx="70" cy="70" r="${R}" fill="none" stroke="var(--line)" stroke-width="16"/>
+          ${arcs}
+        </svg>
+        <div class="donut-c"><b>${Math.floor(pctAll)}%</b><span>saved</span></div>
+      </div>
+      ${rows}
+      <button class="btn ghost" data-act="add" data-k="emergency" style="margin-bottom:14px">+ Add fund</button>
+      <div class="pad"><span class="muted">Still needed</span><span class="num">${fmt(remaining)}</span></div>
+      ${plan.topUp > 0 ? `<div class="pad"><span class="muted">Time at ${fmt(plan.topUp)} a month</span><span class="num">${remaining > 0 ? months + ' months' : 'Done'}</span></div>` : ''}
+    </div></div>`;
+}
+
+function statsView(){
+  const spent = sum(plan.expenses,'amount'), inv = sum(plan.investments,'amount');
+  const left = plan.salary - spent - inv;
+  const remaining = plan.emergency.reduce((t,it) => t + Math.max(0, it.target - it.saved), 0);
+  const months = plan.topUp > 0 ? Math.ceil(remaining / plan.topUp) : 0;
+  const row = (a, b) => `<div class="row" style="cursor:default"><div><div class="name">${a}</div></div><div class="num">${b}</div></div>`;
+  return `
+    <div class="top"><div class="label">Overview</div><div class="title">Stats</div></div>
+    <div class="group-h"><b>Where your money goes</b></div>
+    <div class="sec"><div class="sec-body">
+      ${row('Spent', fmt(spent))}${row('Invested', fmt(inv))}${row('Surplus', fmt(left))}
+    </div></div>
+    ${emergencyCard(remaining, months)}`;
+}
+
+let backupMsg = '';
+let backupText = '';
+let importDraft = null;
+let restoreArmed = false;
+
+function backupSection(){
+  return `
+    <div class="group-h"><b>Backup</b></div>
+    <div class="sec"><div class="sec-body">
+      <div class="pad" style="border-top:0"><span class="muted">Save your plan to a file, or restore it on any device.</span></div>
+      <button class="btn ghost" data-act="export">Export backup</button>
+      <button class="btn ghost" data-act="pick-file">Import backup file</button>
+      <input type="file" id="import-file" accept=".json,application/json" style="display:none">
+      ${importDraft ? `<div class="pad"><span class="muted">${esc(importDraft.summary)}</span></div>
+        <button class="btn primary" data-act="restore">${restoreArmed ? 'Tap again to replace my plan' : 'Restore this backup'}</button>` : ''}
+      ${backupText ? `<textarea readonly onclick="this.select()" style="width:100%;height:120px;margin-top:10px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:10px;font:12px ui-monospace,Menlo,monospace">${esc(backupText)}</textarea>` : ''}
+      ${backupMsg ? `<p class="foot" style="margin-top:10px">${esc(backupMsg)}</p>` : ''}
+    </div></div>`;
+}
+
+async function exportBackup(){
+  const json = JSON.stringify({ app: 'monthly-budget', version: 1, exportedAt: new Date().toISOString(), plan }, null, 2);
+  const filename = 'monthly-budget-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+  backupText = json;
+  let saved = false, why = '', fallback = false;
+  try{
+    const dl = await window.claude.use('downloads');
+    if(dl){ await dl.save({ filename, data: json }); saved = true; }
+    else { fallback = true; why = 'Saving files is not available in this view.'; }
+  }catch(e){
+    if(e && e.code === 'declined'){ why = 'Saving was cancelled.'; }
+    else { fallback = true; why = 'Could not save the file' + (e && e.code ? ' (' + e.code + ')' : '') + '.'; }
+  }
+  if(fallback){
+    try{
+      const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+      const a = document.createElement('a');
+      a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      saved = true;
+    }catch(e){}
+  }
+  backupMsg = saved ? 'Backup file saved.' : why + ' Copy the text above and keep it in a notes app.';
+  render();
+}
+
+function restoreBackup(){
+  if(!importDraft) return;
+  if(!restoreArmed){
+    restoreArmed = true; render();
+    setTimeout(() => { restoreArmed = false; if(tab === 'settings') render(); }, 3000);
+    return;
+  }
+  plan = importDraft.plan;
+  importDraft = null; restoreArmed = false;
+  backupMsg = 'Backup restored.';
+  render();
+}
+
+function settingsView(){
+  const seg = (name, opts) => `<div class="seg">${opts.map(([v,l]) =>
+    `<button data-pref="${name}" data-value="${v}" aria-pressed="${prefs[name] === v}">${l}</button>`).join('')}</div>`;
+  const rule = (k, label, val) => `<div class="row" data-act="edit-field" data-k="${k}"><div><div class="name">${label}</div></div><div class="num">${val}</div></div>`;
+  return `
+    <div class="top"><div class="label">Preferences</div><div class="title">Settings</div></div>
+    <div class="group-h"><b>Appearance</b></div>
+    <div class="card" style="padding:12px">${seg('theme',[['light','Light'],['dark','Dark'],['system','System']])}${seg('size',[['s','Small'],['m','Medium'],['l','Large']])}</div>
+    <div class="group-h"><b>Plan rules</b></div>
+    <div class="sec"><div class="sec-body">
+      ${rule('salary','Monthly salary', fmt(plan.salary))}
+      ${rule('emergencyTarget','Emergency fund goal', fmt(plan.emergencyTarget))}
+      ${rule('topUp','Monthly top-up', fmt(plan.topUp))}
+      ${rule('withdrawal','Withdrawal order', esc(plan.withdrawal))}
+    </div></div>
+    ${backupSection()}
+    <button class="btn danger" data-act="reset" style="margin-top:14px">${armed ? 'Tap again to confirm' : 'Reset to starting plan'}</button>
+    <p class="foot">Build Wealth • Enjoy Life • Stay Debt-Free</p>`;
+}
+
+function render(){
+  document.getElementById('view').innerHTML = tab === 'home' ? homeView() : tab === 'stats' ? statsView() : settingsView();
+  document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  save();
+}
+
+function applyPrefs(){
+  const h = document.documentElement;
+  if(prefs.theme === 'system') h.removeAttribute('data-theme'); else h.dataset.theme = prefs.theme;
+  h.dataset.size = prefs.size;
+  document.getElementById('tc').setAttribute('content', getComputedStyle(h).getPropertyValue('--bg').trim());
+}
+
+function editorFields(){
+  if(editing.f){ const [label, type] = FIELDS[editing.f]; return [{f:editing.f, label, type}]; }
+  return Object.entries(SEC[editing.k].f).map(([f,[label,type]]) => ({f, label, type}));
+}
+function readField(f){ return editing.f ? plan[f] : plan[editing.k][editing.i][f]; }
+function writeField(f, v){ if(editing.f) plan[f] = v; else plan[editing.k][editing.i][f] = v; }
+
+function openEditor(opts){
+  editing = opts;
+  const title = opts.k ? 'Edit ' + SEC[opts.k].one : FIELDS[opts.f][0];
+  document.getElementById('sheet').innerHTML = `<h2>${title}</h2>` +
+    editorFields().map(({f,label,type}) =>
+      `<div class="field"><label for="ed-${f}">${label}</label><input id="ed-${f}" data-ed="${f}" type="${type}" ${type === 'number' ? 'inputmode="numeric"' : ''} value="${esc(readField(f))}"></div>`).join('') +
+    `<button class="btn primary" data-act="done">Done</button>` +
+    (opts.k ? `<button class="btn danger" data-act="delete">Delete</button>` : '');
+  document.getElementById('wrap').classList.add('open');
+}
+function closeSheet(){ document.getElementById('wrap').classList.remove('open'); editing = null; render(); }
+
+document.addEventListener('input', e => {
+  const f = e.target.dataset.ed;
+  if(!f || !editing) return;
+  writeField(f, e.target.type === 'number' ? (Number(e.target.value) || 0) : e.target.value);
+  render();
+});
+
+document.addEventListener('change', e => {
+  if(e.target.id !== 'import-file') return;
+  const file = e.target.files && e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try{
+      const obj = JSON.parse(reader.result);
+      const p = obj && obj.plan ? obj.plan : obj;
+      if(!p || typeof p.salary !== 'number' || ['expenses','investments','emergency','goals'].some(k => !Array.isArray(p[k]))) throw new Error('invalid');
+      importDraft = { plan: { ...defaults(), ...p }, summary: `Ready to restore: ${p.expenses.length} expenses, ${p.investments.length} investments, ${p.emergency.length} emergency funds, ${p.goals.length} goals.` };
+      backupMsg = '';
+    }catch(err){
+      importDraft = null;
+      backupMsg = 'That file is not a valid backup.';
+    }
+    restoreArmed = false;
+    render();
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+});
+
+document.addEventListener('toggle', e => {
+  if(e.target.dataset && e.target.dataset.sec) openSecs[e.target.dataset.sec] = e.target.open;
+}, true);
+
+document.addEventListener('click', e => {
+  if(e.target.id === 'wrap'){ closeSheet(); return; }
+  const el = e.target.closest('[data-tab],[data-pref],[data-act]');
+  if(!el) return;
+  if(el.dataset.tab){ tab = el.dataset.tab; render(); window.scrollTo(0,0); return; }
+  if(el.dataset.pref){ prefs[el.dataset.pref] = el.dataset.value; savePrefs(); applyPrefs(); render(); return; }
+  switch(el.dataset.act){
+    case 'open': return openEditor({k: el.dataset.k, i: Number(el.dataset.i)});
+    case 'edit-field': return openEditor({f: el.dataset.k});
+    case 'add': {
+      const k = el.dataset.k;
+      plan[k].push({...SEC[k].blank}); openSecs[k] = true;
+      render();
+      return openEditor({k, i: plan[k].length - 1});
+    }
+    case 'go-stats': tab = 'stats'; render(); window.scrollTo(0,0); return;
+    case 'export': exportBackup(); return;
+    case 'pick-file': document.getElementById('import-file').click(); return;
+    case 'restore': restoreBackup(); return;
+    case 'done': return closeSheet();
+    case 'delete': plan[editing.k].splice(editing.i, 1); return closeSheet();
+    case 'reset':
+      if(!armed){ armed = true; render(); setTimeout(() => { armed = false; if(tab === 'settings') render(); }, 3000); return; }
+      armed = false; plan = defaults(); render(); return;
+  }
+});
+
+applyPrefs();
+render();
+</script>
+</body>
+</html>
