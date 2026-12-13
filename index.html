@@ -174,7 +174,6 @@ function save(){ try{ localStorage.setItem(KEY, JSON.stringify(plan)); }catch(e)
 function savePrefs(){ try{ localStorage.setItem(PK, JSON.stringify(prefs)); }catch(e){} }
 
 let plan = load(KEY, defaults());
-migrate();
 let prefs = load(PK, {theme:'system', size:'m'});
 let tab = 'home';
 let openSecs = {expenses:true};
@@ -506,6 +505,7 @@ document.addEventListener('click', e => {
   }
 });
 
+migrate();
 applyPrefs();
 render();
 </script>
