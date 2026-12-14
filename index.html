@@ -356,7 +356,7 @@ function backupSection(){
 async function exportBackup(){
   const json = JSON.stringify({ app: 'monthly-budget', version: 1, exportedAt: new Date().toISOString(), plan }, null, 2);
   const filename = 'monthly-budget-backup-' + new Date().toISOString().slice(0, 10) + '.json';
-  backupText = json;
+  backupText = '';
   let saved = false, why = '', fallback = false;
   try{
     const dl = await window.claude.use('downloads');
@@ -375,7 +375,7 @@ async function exportBackup(){
       saved = true;
     }catch(e){}
   }
-  backupMsg = saved ? 'Backup file saved.' : why + ' Copy the text above and keep it in a notes app.';
+  backupMsg = saved ? 'Backup file saved.' : (why || 'Could not save the file on this device.');
   render();
 }
 
