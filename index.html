@@ -105,6 +105,11 @@ html[data-size="l"] body{font-size:17px}
 .field{margin-bottom:12px}
 .field label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px;font-weight:600}
 .field input{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text);font-family:inherit;font-size:16px}
+.hbar{display:flex;height:10px;border-radius:999px;overflow:hidden;background:var(--field);margin-top:18px;gap:3px}
+.hbar i{display:block;height:100%;min-width:0}
+.hstats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.hstats b{display:block;font-size:17px;font-weight:700}
+.hstats span{display:block;font-size:11.5px;color:var(--muted);margin-top:3px}
 </style>
 </head>
 <body>
@@ -124,14 +129,14 @@ const PK = 'monthly-financial-plan-prefs';
 
 const SEC = {
   expenses:    { t: 'Expenses', one: 'expense', add: 'Add expense', f: { name: ['Name','text'], amount: ['Amount','number'] }, blank: { name: 'New expense', amount: 0 } },
-  investments: { t: 'Investments', one: 'investment', add: 'Add investment', f: { name: ['Name','text'], amount: ['Amount','number'] }, blank: { name: 'New investment', amount: 0 } },
-  emergency:   { t: 'Emergency fund', one: 'fund', add: 'Add fund', f: { name: ['Fund','text'], target: ['Target','number'], saved: ['Saved so far','number'] }, blank: { name: 'New fund', target: 0, saved: 0 } },
-  goals:       { t: 'Goals', one: 'goal', add: 'Add goal', f: { name: ['Goal','text'], target: ['Target amount','number'], saved: ['Saved so far','number'], date: ['Target month','month'] }, blank: { name: 'New goal', target: 0, saved: 0, date: '' } },
+  investments: { t: 'Investments', one: 'fund', add: 'Add fund', f: { name: ['Fund','text'], bucket: ['Bucket: emergency, investing or longterm','text'], weight: ['Share weight (auto split)','number'], amount: ['Amount (manual mode)','number'] }, blank: { name: 'New fund', bucket: 'investing', weight: 1, amount: 0 } },
+  emergency:   { t: 'Emergency fund', one: 'fund', add: 'Add fund', f: { name: ['Fund','text'], target: ['Target','number'], saved: ['Amount so far','number'] }, blank: { name: 'New fund', target: 0, saved: 0 } },
+  goals:       { t: 'Goals', one: 'goal', add: 'Add goal', f: { name: ['Goal','text'], target: ['Target amount','number'], saved: ['Amount so far','number'], date: ['Target month','month'], monthly: ['Monthly set-aside','number'] }, blank: { name: 'New goal', target: 0, saved: 0, date: '', monthly: 0 } },
   notes:       { t: 'Notes', one: 'note', add: 'Add note', f: { name: ['Note','text'] }, blank: { name: 'New note' } }
 };
 const FIELDS = {
   salary: ['Monthly salary','number'], emergencyTarget: ['Emergency fund goal','number'],
-  topUp: ['Monthly top-up','number'], withdrawal: ['Withdrawal order','text']
+  withdrawal: ['Withdrawal order','text']
 };
 
 const ICONS = {
@@ -146,7 +151,8 @@ const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[
 
 function defaults(){
   return {
-    salary: 207166, topUp: 20000, emergencyTarget: 1200000,
+    salary: 207166, emergencyTarget: 1200000,
+    rules: {essentials:true, guilt:true, investing:true, shortterm:true, longterm:true},
     withdrawal: 'Savings/FDs → Arbitrage → Balanced Advantage',
     expenses: [
       {name:'Rent + Maintenance',amount:36392},{name:'Household',amount:20000},{name:'Electricity',amount:2000},
@@ -192,7 +198,7 @@ function emergencyHome(){
   return `<details class="sec" data-sec="emergency" ${openSecs.emergency ? 'open' : ''}>
     <summary><span class="sec-title lbl-ic">${ic('shield')}Emergency fund</span><span class="badge">${plan.emergency.length}</span></summary>
     <div class="sec-body">
-      <div class="pad" style="border-top:0"><span class="muted">${fmt(S)} of ${fmt(T)}</span><span class="num">${pctTxt} saved</span></div>
+      <div class="pad" style="border-top:0"><span class="muted">${fmt(S)} of ${fmt(T)}</span><span class="num">${pctTxt} of target</span></div>
       <button class="btn ghost" data-act="add" data-k="emergency">+ Add fund</button>
       <button class="btn ghost" data-act="go-stats">View details in Stats</button>
     </div>
@@ -200,6 +206,34 @@ function emergencyHome(){
 }
 
 const NOTE_NAMES = ['Debt-free lifestyle','₹65K Indian Equity SIPs','₹10K International Equity','₹1.5L Annual PPF'];
+const BUCKET_OF = { 'Kotak Arbitrage':'emergency', 'PPF':'investing', 'ICICI Nifty 50':'longterm', 'ICICI Nifty Next 50':'longterm', 'Motilal Oswal Midcap 150':'longterm', 'Bandhan Small Cap':'longterm', 'VOO (S&P 500)':'investing' };
+function migrateInv(){
+  if(!plan.v4){
+    plan.autoRule = false;
+    plan.v4 = true;
+  }
+  if(!plan.v3){
+    plan.investments = plan.investments || [];
+    plan.investments.forEach(i => { if(BUCKET_OF[i.name]) i.bucket = BUCKET_OF[i.name]; });
+    const ppf = plan.investments.find(i => i.name === 'PPF');
+    if(ppf){ ppf.fixed = true; ppf.amount = 12500; ppf.balance = ppf.balance || 150000; }
+    plan.goals = plan.goals || [];
+    const moved = [];
+    plan.expenses = (plan.expenses || []).filter(e => {
+      const n = String(e.name || '').trim();
+      if(/^vacation$/i.test(n)){ moved.push({ name: 'Yearly vacation', target: 60000, saved: 0, date: '', monthly: Number(e.amount) || 0 }); return false; }
+      if(/^school fees$/i.test(n)){ moved.push({ name: "Son's school fees", target: 0, saved: 0, date: '', monthly: Number(e.amount) || 0 }); return false; }
+      return true;
+    });
+    moved.forEach(g => { if(!plan.goals.some(x => x.name === g.name)) plan.goals.push(g); });
+    plan.goals.forEach(g => { if(g.monthly === undefined) g.monthly = 0; });
+    plan.v3 = true;
+  }
+  (plan.investments || []).forEach(i => {
+    if(!BUCKETS.includes(i.bucket)) i.bucket = BUCKET_OF[i.name] || 'investing';
+    if(!(Number(i.weight) > 0)) i.weight = 1;
+  });
+}
 function migrate(){
   if(!Array.isArray(plan.notes)) plan.notes = [];
   if(!Array.isArray(plan.goals)) plan.goals = [];
@@ -225,13 +259,13 @@ function fmtMonth(ym){ const [y, m] = ym.split('-').map(Number); return MON[m - 
 
 function sectionHtml(k){
   if(k === 'emergency') return emergencyHome();
-  const S = SEC[k], items = plan[k];
+  const S = SEC[k], items = k === 'investments' ? invList() : plan[k];
   const total = k === 'emergency' ? fmt(sum(items,'saved')) + ' of ' + fmt(plan.emergencyTarget)
               : k === 'goals' ? fmt(sum(items,'saved')) + ' of ' + fmt(sum(items,'target'))
               : k === 'notes' ? items.length + (items.length === 1 ? ' note' : ' notes') : fmt(sum(items,'amount'));
   const rows = items.map((it, i) => {
     let sub = 'Tap to edit', amt = '', bar = '';
-    if(k === 'expenses' || k === 'investments'){ sub = pct(it.amount) + '% of salary'; amt = fmt(it.amount); }
+    if(k === 'expenses' || k === 'investments'){ sub = it.fixed ? 'Fixed monthly' + (it.balance ? ' · balance ' + fmt(it.balance) : '') : pct(it.amount) + '% of salary'; amt = fmt(it.amount); }
     if(k === 'emergency'){
       const p = it.target > 0 ? Math.min(100, it.saved / it.target * 100) : 0;
       sub = fmt(it.saved) + ' of ' + fmt(it.target); amt = (p > 0 && p < 1 ? '<1' : Math.floor(p)) + '%';
@@ -254,22 +288,33 @@ function sectionHtml(k){
     <summary><span class="sec-title lbl-ic">${ic(k === 'expenses' ? 'home' : k === 'investments' ? 'trend' : k === 'emergency' ? 'shield' : 'target')}${S.t}</span><span class="badge">${items.length}</span></summary>
     <div class="sec-body">${rows || '<div class="empty">Nothing here yet.</div>'}
       <div class="pad"><span class="muted">Total</span><span class="num">${total}</span></div>
-      <button class="btn ghost" data-act="add" data-k="${k}">+ ${S.add}</button>
+    <button class="btn ghost" data-act="add" data-k="${k}">+ ${S.add}</button>
     </div></details>`;
 }
 
+function heroBar(spent, inv, goals, left){
+  const S = plan.salary || 1;
+  const parts = [['Expenses', spent, '#f87171'], ['Investments', inv, '#60a5fa'], ['Goals', goals, '#fbbf24'], ['Surplus', Math.max(0, left), '#34d399']];
+  return `<div class="hbar">${parts.map(([n, v, c]) => `<i style="width:${Math.max(0, v / S * 100)}%;background:${c}"></i>`).join('')}</div>
+    <div class="hstats">${parts.map(([n, v, c]) => `<div><b style="color:${c}">${pctOf(v)}</b><span>${n}</span></div>`).join('')}</div>`;
+}
+
 function homeView(){
-  const spent = sum(plan.expenses,'amount'), inv = sum(plan.investments,'amount');
-  const saved = sum(plan.emergency,'saved'), left = plan.salary - spent - inv;
+  const spent = sum(plan.expenses,'amount'), inv = sum(invList(),'amount');
+  const saved = sum(plan.emergency,'saved'), left = plan.salary - spent - inv - goalsMonthly();
   const cover = spent > 0 ? saved / spent : 0;
   return `
     <div class="top"><div class="title">Monthly Budget Plan</div></div>
     <div class="metrics">
-      <div class="hero"><div class="label">Surplus</div>
-        <div class="big ${left < 0 ? 'down' : 'up'}">${fmt(left)}</div></div>
+      <div class="hero">
+        <div class="label">Surplus this month</div>
+        <div class="big ${left < 0 ? 'down' : 'up'}">${fmt(left)}</div>
+        <div class="muted">${pctOf(left)} of your take-home pay</div>
+        ${heroBar(spent, inv, goalsMonthly(), left)}
+      </div>
       <div class="grid">
         <div class="cell" data-act="edit-field" data-k="salary"><div class="label lbl-ic">${ic('wallet')}Salary</div><div class="gv">${fmt(plan.salary)}</div></div>
-        <div class="cell"><div class="label lbl-ic">${ic('trend')}Invested</div><div class="gv" style="color:var(--accent)">${fmt(inv)}</div></div>
+        <div class="cell"><div class="label lbl-ic">${ic('trend')}Investments</div><div class="gv" style="color:var(--accent)">${fmt(inv)}</div></div>
         <div class="cell"><div class="label lbl-ic">${ic('shield')}Emergency fund</div><div class="gv up">${fmt(saved)}</div></div>
         <div class="cell"><div class="label lbl-ic">${ic('clock')}Emergency cover</div><div class="gv">${cover <= 0 ? 'None yet' : cover < 1 ? (cover * 30 < 1 ? 'Under 1 day' : Math.round(cover * 30) + ' days') : cover.toFixed(1) + ' months'}</div></div>
       </div>
@@ -309,28 +354,136 @@ function emergencyCard(remaining, months){
           <circle cx="70" cy="70" r="${R}" fill="none" stroke="var(--line)" stroke-width="16"/>
           ${arcs}
         </svg>
-        <div class="donut-c"><b>${Math.floor(pctAll)}%</b><span>saved</span></div>
+        <div class="donut-c"><b>${Math.floor(pctAll)}%</b><span>of target</span></div>
       </div>
       ${rows}
       <button class="btn ghost" data-act="add" data-k="emergency" style="margin-bottom:14px">+ Add fund</button>
       <div class="pad"><span class="muted">Still needed</span><span class="num">${fmt(remaining)}</span></div>
-      ${plan.topUp > 0 ? `<div class="pad"><span class="muted">Time at ${fmt(plan.topUp)} a month</span><span class="num">${remaining > 0 ? months + ' months' : 'Done'}</span></div>` : ''}
     </div></div>`;
 }
 
+function ruleCaps(){
+  const S = plan.salary || 0;
+  const r = n => Math.round(n / 1000) * 1000;
+  return { essentials: r(S*0.55), guilt: r(S*0.05), investing: r(S*0.10), shortterm: r(S*0.15), longterm: r(S*0.15) };
+}
+function isTravelExp(e){ return /^vacation$/i.test(String(e.name || '').trim()); }
+function goalsMonthly(){ return sum(plan.goals || [], 'monthly'); }
+const BUCKETS = ['emergency','investing','longterm'];
+function bucketOf(i){ return BUCKETS.includes(i.bucket) ? i.bucket : 'investing'; }
+function invList(){
+  const list = plan.investments || [];
+  if(plan.autoRule === false) return list;
+  const c = ruleCaps();
+  const total = { emergency: Math.max(0, c.shortterm - goalsMonthly()), investing: c.investing, longterm: c.longterm };
+  const fixedSum = {}, wsum = {}, last = {}, used = {};
+  list.forEach((i, idx) => {
+    const b = bucketOf(i);
+    if(i.fixed){ fixedSum[b] = (fixedSum[b] || 0) + (Number(i.amount) || 0); return; }
+    wsum[b] = (wsum[b] || 0) + (Number(i.weight) || 0);
+    last[b] = idx;
+  });
+  const pool = b => Math.max(0, total[b] - (fixedSum[b] || 0));
+  return list.map((i, idx) => {
+    const b = bucketOf(i);
+    if(i.fixed) return { ...i, bucket: b, amount: Number(i.amount) || 0 };
+    const w = Number(i.weight) || 0;
+    const amt = idx === last[b]
+      ? pool(b) - (used[b] || 0)
+      : (wsum[b] > 0 ? Math.round(pool(b) * w / wsum[b]) : 0);
+    used[b] = (used[b] || 0) + amt;
+    return { ...i, bucket: b, amount: amt };
+  });
+}
+
+function ruleCheckHtml(){
+  const S = plan.salary || 0;
+  const R = plan.rules || {};
+  const isGuilt = e => /^outside food$/i.test(e.name.trim());
+  const isTravel = e => /^vacation$/i.test(e.name.trim());
+  const invs = invList();
+  const bucketSum = b => sum(invs.filter(i => bucketOf(i) === b), 'amount');
+  const emergencyInv = bucketSum('emergency');
+  const investingSum = bucketSum('investing');
+  const longtermSum = bucketSum('longterm');
+  const cap = ruleCaps();
+  const act = {
+    essentials: sum(plan.expenses.filter(e => !isGuilt(e)), 'amount'),
+    guilt: sum(plan.expenses.filter(isGuilt), 'amount'),
+    investing: investingSum,
+    shortterm: emergencyInv + goalsMonthly(),
+    longterm: longtermSum
+  };
+  const order = ['essentials','guilt','investing','shortterm','longterm'];
+  const names = { essentials:'Essentials', guilt:'Guilt-free spending', investing:'Investing (no debt)', shortterm:'Short-term goals', longterm:'Long-term wealth' };
+  const notes = { essentials:'Maximum spending on essentials', guilt:'Outside food and small treats', investing:'Parked in investments, since there is no debt', shortterm:'Emergency fund, vacation and school fees', longterm:'Build long-term wealth' };
+  const share = { essentials:55, guilt:5, investing:10, shortterm:15, longterm:15 };
+  const spendKeys = ['essentials','guilt'];
+  const gap = {};
+  order.forEach(k => { gap[k] = Math.max(0, cap[k] - act[k]); });
+
+  // Room left by buckets that are NOT ticked is released to the buckets that are ticked
+  let free = 0;
+  order.forEach(k => { if(R[k] === false) free += gap[k]; });
+  let left = free;
+  const give = {};
+  ['shortterm','investing','longterm'].forEach(k => {
+    if(R[k] !== false && gap[k] > 0){ give[k] = Math.min(left, gap[k]); left -= give[k]; }
+  });
+
+  const rows = order.map(k => {
+    const on = R[k] !== false;
+    const pct = cap[k] > 0 ? Math.min(100, act[k] / cap[k] * 100) : 0;
+    const over = act[k] > cap[k];
+    let status, color = 'var(--accent)';
+    if(spendKeys.includes(k)){
+      if(over){ status = fmt(act[k] - cap[k]) + ' over the limit'; color = 'var(--down)'; }
+      else if(on) status = fmt(cap[k] - act[k]) + ' under the limit';
+      else status = fmt(gap[k]) + ' not used, released to other buckets';
+    } else {
+      if(gap[k] <= 0) status = 'On track';
+      else if(on) status = fmt(gap[k]) + ' still needed' + (give[k] ? ' (' + fmt(give[k]) + ' covered from released room)' : '');
+      else status = fmt(gap[k]) + ' not needed, released to other buckets';
+    }
+    return `<div class="row" style="cursor:default;align-items:flex-start">
+      <label style="display:flex;gap:10px;flex:1;min-width:0;align-items:flex-start;cursor:pointer">
+        <input type="checkbox" data-rule="${k}" ${on ? 'checked' : ''} style="margin-top:3px;width:18px;height:18px;flex:none">
+        <div style="flex:1;min-width:0">
+          <div class="name">${names[k]} · ${share[k]}%</div>
+          <div class="sub">${notes[k]}</div>
+          <div class="bar"><i style="width:${pct}%;background:${color}"></i></div>
+          <div class="sub">${status}</div>
+        </div>
+      </label>
+      <div class="num">${fmt(act[k])}<div class="sub">of ${fmt(cap[k])}</div></div>
+    </div>`;
+  }).join('');
+
+  let summary = '';
+  if(free > 0){
+    const parts = ['shortterm','investing','longterm'].filter(k => give[k] > 0)
+      .map(k => `<div class="sub">${fmt(give[k])} → ${names[k]}</div>`).join('');
+    summary = `<div class="pad"><span class="muted">Released from unticked buckets</span><span class="num">${fmt(free)}</span></div>${parts}` +
+      (left > 0 ? `<div class="sub">${fmt(left)} not yet assigned</div>` : '');
+  }
+  return `<div class="group-h"><b>Rule check</b><span class="yr">${fmt(S)} take-home</span></div>
+    <div class="sec"><div class="sec-body">${rows}${summary}<label class="check" style="margin:12px 0 0"><input type="checkbox" data-autorule ${plan.autoRule !== false ? 'checked' : ''}> Fill investments automatically from this rule</label></div></div>`;
+}
+
+const pctOf = v => plan.salary > 0 ? Math.round(v / plan.salary * 100) + '%' : '0%';
+
 function statsView(){
-  const spent = sum(plan.expenses,'amount'), inv = sum(plan.investments,'amount');
-  const left = plan.salary - spent - inv;
+  const spent = sum(plan.expenses,'amount'), inv = sum(invList(),'amount');
+  const left = plan.salary - spent - inv - goalsMonthly();
   const remaining = plan.emergency.reduce((t,it) => t + Math.max(0, it.target - it.saved), 0);
-  const months = plan.topUp > 0 ? Math.ceil(remaining / plan.topUp) : 0;
   const row = (a, b) => `<div class="row" style="cursor:default"><div><div class="name">${a}</div></div><div class="num">${b}</div></div>`;
   return `
     <div class="top"><div class="label">Overview</div><div class="title">Stats</div></div>
-    <div class="group-h"><b>Where your money goes</b></div>
+    <div class="group-h"><b>Where your money goes</b><span class="yr">% of take-home pay</span></div>
     <div class="sec"><div class="sec-body">
-      ${row('Spent', fmt(spent))}${row('Invested', fmt(inv))}${row('Surplus', fmt(left))}
+      ${row('Expenses', fmt(spent) + ' · ' + pctOf(spent))}${row('Investments', fmt(inv) + ' · ' + pctOf(inv))}${row('Goal set-asides', fmt(goalsMonthly()) + ' · ' + pctOf(goalsMonthly()))}${row('Surplus', fmt(left) + ' · ' + pctOf(left))}
     </div></div>
-    ${emergencyCard(remaining, months)}`;
+    ${emergencyCard(remaining)}`;
 }
 
 let backupMsg = '';
@@ -404,7 +557,6 @@ function settingsView(){
     <div class="sec"><div class="sec-body">
       ${rule('salary','Monthly salary', fmt(plan.salary))}
       ${rule('emergencyTarget','Emergency fund goal', fmt(plan.emergencyTarget))}
-      ${rule('topUp','Monthly top-up', fmt(plan.topUp))}
       ${rule('withdrawal','Withdrawal order', esc(plan.withdrawal))}
     </div></div>
     ${backupSection()}
@@ -427,7 +579,7 @@ function applyPrefs(){
 
 function editorFields(){
   if(editing.f){ const [label, type] = FIELDS[editing.f]; return [{f:editing.f, label, type}]; }
-  return Object.entries(SEC[editing.k].f).map(([f,[label,type]]) => ({f, label, type}));
+  return Object.entries(SEC[editing.k].f).filter(([f]) => editing.k !== 'investments' || (plan.autoRule !== false ? f !== 'amount' : f !== 'weight')).map(([f,[label,type]]) => ({f, label, type}));
 }
 function readField(f){ return editing.f ? plan[f] : plan[editing.k][editing.i][f]; }
 function writeField(f, v){ if(editing.f) plan[f] = v; else plan[editing.k][editing.i][f] = v; }
@@ -474,6 +626,14 @@ document.addEventListener('change', e => {
   e.target.value = '';
 });
 
+document.addEventListener('change', e => {
+  if(e.target.dataset && e.target.dataset.autorule !== undefined){ plan.autoRule = e.target.checked; render(); return; }
+  if(e.target.dataset && e.target.dataset.rule){
+    plan.rules = { ...(plan.rules || {}), [e.target.dataset.rule]: e.target.checked };
+    render();
+  }
+});
+
 document.addEventListener('toggle', e => {
   if(e.target.dataset && e.target.dataset.sec) openSecs[e.target.dataset.sec] = e.target.open;
 }, true);
@@ -506,6 +666,7 @@ document.addEventListener('click', e => {
 });
 
 migrate();
+migrateInv();
 applyPrefs();
 render();
 </script>
