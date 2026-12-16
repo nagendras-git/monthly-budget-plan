@@ -220,7 +220,11 @@ function emergencyGoalRow(){
   const p = T > 0 ? Math.min(100, S / T * 100) : 0;
   const left = monthsUntil(plan.emergencyDate);
   const need = T > 0 && plan.emergencyDate && left > 0 ? Math.max(0, Math.round((T - S) / left / 1000) * 1000) : 0;
-  const sub = 'Emergency fund · ' + (Number(plan.emergencyMonthly) > 0 ? fmt(plan.emergencyMonthly) + '/mo set aside' : 'Set monthly amount');
+  const amountTxt = Number(plan.emergencyMonthly) > 0 ? fmt(plan.emergencyMonthly) + '/mo set aside'
+    : need > 0 ? fmt(need) + '/mo needed'
+    : (T > 0 && plan.emergencyDate && left <= 0) ? 'Target month passed'
+    : 'Set monthly amount';
+  const sub = 'Emergency fund · ' + amountTxt + (plan.emergencyDate ? ' · by ' + fmtMonth(plan.emergencyDate) : '');
   return `<div class="row" data-act="go-emergency"><div style="flex:1;min-width:0"><div class="name">Emergency fund <span class="muted" style="font-weight:500;font-size:12px">· linked</span></div><div class="sub">${sub}</div><div class="bar"><i style="width:${p}%"></i></div></div><div class="num">${Math.floor(p)}%</div></div>`;
 }
 
@@ -294,7 +298,12 @@ function sectionHtml(k){
       const p = it.target > 0 ? Math.min(100, it.saved / it.target * 100) : 0;
       const left = monthsUntil(it.date);
       const need = it.target > 0 && it.date && left > 0 ? Math.max(0, Math.round((it.target - it.saved) / left / 1000) * 1000) : 0;
-      sub = (it.gtype || 'Other') + ' · ' + (Number(it.monthly) > 0 ? fmt(it.monthly) + '/mo set aside' : 'Set monthly amount');
+      const monthsLeft = monthsUntil(it.date);
+      const goalNeed = it.target > 0 && it.date && monthsLeft > 0 ? Math.max(0, Math.round((it.target - it.saved) / monthsLeft / 1000) * 1000) : null;
+      const amountTxt = Number(it.monthly) > 0 ? fmt(it.monthly) + '/mo set aside'
+        : goalNeed !== null ? (goalNeed > 0 ? fmt(goalNeed) + '/mo needed' : 'Goal reached')
+        : 'Set monthly amount';
+      sub = (it.gtype || 'Other') + ' · ' + amountTxt + (it.date ? ' · by ' + fmtMonth(it.date) : '');
       amt = it.target > 0 ? Math.floor(p) + '%' : '';
       bar = it.target > 0 ? `<div class="bar"><i style="width:${p}%"></i></div>` : '';
     }
@@ -335,13 +344,13 @@ function homeView(){
         <div class="cell"><div class="label lbl-ic">${ic('clock')}Emergency cover</div><div class="gv">${cover <= 0 ? 'None yet' : cover < 1 ? (cover * 30 < 1 ? 'Under 1 day' : Math.round(cover * 30) + ' days') : cover.toFixed(1) + ' months'}</div></div>
       </div>
     </div>
-    ${['expenses','investments','emergency','goals','notes'].map(sectionHtml).join('')}`;
+    ${['expenses','investments','goals','notes'].map(sectionHtml).join('')}`;
 }
 
 const FUND_COLORS = ['#5b9dff','#34d399','#f59e0b','#a78bfa','#f472b6','#22d3ee'];
-function emergencyCard(remaining, months){
+function emergencyCard(){
   const T = plan.emergencyTarget || 0;
-  const S = sum(plan.emergency,'saved');
+  const S = sum(plan.emergency, 'saved');
   const pctAll = T > 0 ? Math.min(100, S / T * 100) : 0;
   const R = 58, C = 2 * Math.PI * R;
   let offset = 0;
@@ -351,30 +360,35 @@ function emergencyCard(remaining, months){
     offset += len;
     return seg;
   }).join('');
+  const left = monthsUntil(plan.emergencyDate);
+  const need = T > 0 && plan.emergencyDate && left > 0 ? Math.max(0, Math.round((T - S) / left / 1000) * 1000) : 0;
+  const needVal = !plan.emergencyDate ? 'Set target month' : left > 0 ? fmt(need) + '/mo' : 'Target month passed';
   const rows = plan.emergency.map((it, i) => {
     const p = it.target > 0 ? Math.min(100, it.saved / it.target * 100) : 0;
     const color = FUND_COLORS[i % FUND_COLORS.length];
-    const pctTxt = p > 0 && p < 1 ? '<1%' : Math.floor(p) + '%';
-    const done = it.target > 0 && it.saved >= it.target;
     return `<div class="fund" data-act="open" data-k="emergency" data-i="${i}" style="cursor:pointer">
       <div class="fund-top"><span class="fund-name"><i class="sq" style="background:${color}"></i>${esc(it.name)}</span><span class="num">${fmt(it.saved)}</span></div>
       <div class="bar"><i style="width:${p}%;background:${color}"></i></div>
-      <div class="fund-sub"><span>Target ${fmt(it.target)}</span><span>${done ? '<span class="up">Done</span>' : pctTxt + ' of target'}</span></div>
+      <div class="fund-sub"><span>Target ${fmt(it.target)}</span><span>${p > 0 && p < 1 ? '<1%' : Math.floor(p) + '%'} of target</span></div>
     </div>`;
   }).join('');
   return `
-    <div class="group-h"><b>Emergency fund vs target</b></div>
+    <div class="group-h"><b>Emergency fund</b></div>
     <div class="sec"><div class="sec-body">
       <div class="donut-wrap">
         <svg viewBox="0 0 140 140" width="150" height="150" style="transform:rotate(-90deg)">
           <circle cx="70" cy="70" r="${R}" fill="none" stroke="var(--line)" stroke-width="16"/>
           ${arcs}
         </svg>
-        <div class="donut-c"><b>${Math.floor(pctAll)}%</b><span>of target</span></div>
+        <div class="donut-c"><b>${Math.floor(pctAll)}%</b><span>of goal</span></div>
       </div>
+      <div class="pad" style="border-top:0"><span class="muted">Goal</span><span class="num" data-act="edit-field" data-k="emergencyTarget">${fmt(T)}</span></div>
+      <div class="pad"><span class="muted">Target month</span><span class="num" data-act="edit-field" data-k="emergencyDate">${plan.emergencyDate ? fmtMonth(plan.emergencyDate) : 'Set'}</span></div>
+      <div class="pad"><span class="muted">Monthly set-aside</span><span class="num" data-act="edit-field" data-k="emergencyMonthly">${fmt(Number(plan.emergencyMonthly) || 0)}</span></div>
+      <div class="pad"><span class="muted">Monthly needed</span><span class="num">${needVal}</span></div>
       ${rows}
-      <button class="btn ghost" data-act="add" data-k="emergency" style="margin-bottom:14px">+ Add fund</button>
-      <div class="pad"><span class="muted">Still needed</span><span class="num">${fmt(remaining)}</span></div>
+      <div class="pad"><span class="muted">Total balance</span><span class="num">${fmt(S)} · ${Math.floor(pctAll)}% of goal</span></div>
+      <button class="btn ghost" data-act="add" data-k="emergency">+ Add fund</button>
     </div></div>`;
 }
 
@@ -499,7 +513,7 @@ function statsView(){
     <div class="sec"><div class="sec-body">
       ${row('Expenses', fmt(spent) + ' · ' + pctOf(spent))}${row('Investments', fmt(inv) + ' · ' + pctOf(inv))}${row('Goal set-asides', fmt(goalsMonthly()) + ' · ' + pctOf(goalsMonthly()))}${row('Surplus', fmt(left) + ' · ' + pctOf(left))}
     </div></div>
-    ${emergencyCard(remaining)}`;
+    ${emergencyCard()}`;
 }
 
 let backupMsg = '';
@@ -618,7 +632,7 @@ function isEmptyItem(it){
     return !(Number(v) > 0);
   });
 }
-const GOAL_TYPES = ['Emergency fund','Education','Travel','Investment','Other'];
+const GOAL_TYPES = ['Education','Travel','Investment','Other'];
 function closeSheet(){
   if(editing && editing.isNew && editing.k && plan[editing.k] && plan[editing.k][editing.i] && isEmptyItem(plan[editing.k][editing.i])){
     plan[editing.k].splice(editing.i, 1);
@@ -688,7 +702,7 @@ document.addEventListener('click', e => {
     case 'export': exportBackup(); return;
     case 'pick-file': document.getElementById('import-file').click(); return;
     case 'restore': restoreBackup(); return;
-    case 'go-emergency': openSecs.emergency = true; tab = 'home'; render(); window.scrollTo(0,0); return;
+    case 'go-emergency': tab = 'stats'; render(); window.scrollTo(0,0); return;
     case 'done': return closeSheet();
     case 'delete': plan[editing.k].splice(editing.i, 1); return closeSheet();
     case 'reset':
