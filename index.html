@@ -112,6 +112,7 @@ html[data-size="l"] body{font-size:17px}
 .hstats span{display:block;font-size:11.5px;color:var(--muted);margin-top:3px}
 .field{min-width:0}
 .field input[type="month"],.field input[type="date"]{-webkit-appearance:none;appearance:none;display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box;text-align:left;min-height:46px}
+.hstats em{display:block;font-style:normal;font-size:13px;font-weight:600;color:var(--text);margin-top:4px}
 </style>
 </head>
 <body>
@@ -137,7 +138,7 @@ const SEC = {
   notes:       { t: 'Notes', one: 'note', add: 'Add note', f: { name: ['Note','text'] }, blank: { name: 'New note' } }
 };
 const FIELDS = {
-  salary: ['Monthly salary','number'], emergencyTarget: ['Emergency fund goal','number'],
+  salary: ['Monthly salary','number'], emergencyTarget: ['Emergency fund goal','number'], emergencyDate: ['Target month','month'], emergencyMonthly: ['Monthly set-aside','number'],
   withdrawal: ['Withdrawal order','text']
 };
 
@@ -153,7 +154,7 @@ const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[
 
 function defaults(){
   return {
-    salary: 207166, emergencyTarget: 1200000,
+    salary: 207166, emergencyTarget: 1200000, emergencyDate: '', emergencyMonthly: 0,
     rules: {essentials:true, guilt:true, investing:true, shortterm:true, longterm:true},
     withdrawal: 'Savings/FDs → Arbitrage → Balanced Advantage',
     expenses: [
@@ -197,14 +198,33 @@ function emergencyHome(){
   const S = sum(plan.emergency,'saved'), T = plan.emergencyTarget || 0;
   const p = T > 0 ? Math.min(100, S / T * 100) : 0;
   const pctTxt = p > 0 && p < 1 ? '<1%' : Math.floor(p) + '%';
+  const left = monthsUntil(plan.emergencyDate);
+  const need = T > 0 && plan.emergencyDate && left > 0 ? Math.max(0, Math.round((T - S) / left / 1000) * 1000) : 0;
+  const needVal = !plan.emergencyDate ? 'Set target month' : left > 0 ? fmt(need) + '/mo' : 'Target month passed';
   return `<details class="sec" data-sec="emergency" ${openSecs.emergency ? 'open' : ''}>
     <summary><span class="sec-title lbl-ic">${ic('shield')}Emergency fund</span><span class="badge">${plan.emergency.length}</span></summary>
     <div class="sec-body">
-      <div class="pad" style="border-top:0"><span class="muted">${fmt(S)} of ${fmt(T)}</span><span class="num">${pctTxt} of target</span></div>
+      <div class="pad" style="border-top:0"><span class="muted">Goal</span><span class="num" data-act="edit-field" data-k="emergencyTarget">${fmt(T)}</span></div>
+      <div class="pad"><span class="muted">Target month</span><span class="num" data-act="edit-field" data-k="emergencyDate">${plan.emergencyDate ? fmtMonth(plan.emergencyDate) : 'Set'}</span></div>
+      <div class="pad"><span class="muted">Monthly set-aside</span><span class="num" data-act="edit-field" data-k="emergencyMonthly">${fmt(Number(plan.emergencyMonthly) || 0)}</span></div>
+      <div class="pad"><span class="muted">Monthly needed</span><span class="num">${needVal}</span></div>
+      <div class="pad" data-act="go-stats" style="cursor:pointer"><span class="muted">Total balance</span><span class="num">${fmt(S)} · ${pctTxt} of goal ›</span></div>
       <button class="btn ghost" data-act="add" data-k="emergency">+ Add fund</button>
       <button class="btn ghost" data-act="go-stats">View details in Stats</button>
     </div>
   </details>`;
+}
+
+function emergencyGoalRow(){
+  const S = sum(plan.emergency,'saved'), T = plan.emergencyTarget || 0;
+  const p = T > 0 ? Math.min(100, S / T * 100) : 0;
+  const left = monthsUntil(plan.emergencyDate);
+  const need = T > 0 && plan.emergencyDate && left > 0 ? Math.max(0, Math.round((T - S) / left / 1000) * 1000) : 0;
+  const sub = T <= 0 ? 'Set in Emergency fund'
+    : !plan.emergencyDate ? fmt(S) + ' of ' + fmt(T)
+    : left > 0 ? 'By ' + fmtMonth(plan.emergencyDate) + ' · ' + fmt(need) + '/mo needed'
+    : 'Target month has passed';
+  return `<div class="row" data-act="go-emergency"><div style="flex:1;min-width:0"><div class="name">Emergency fund <span class="muted" style="font-weight:500;font-size:12px">· linked</span></div><div class="sub">${sub}</div><div class="bar"><i style="width:${p}%"></i></div></div><div class="num">${Math.floor(p)}%</div></div>`;
 }
 
 const NOTE_NAMES = ['Debt-free lifestyle','₹65K Indian Equity SIPs','₹10K International Equity','₹1.5L Annual PPF'];
@@ -265,7 +285,7 @@ function sectionHtml(k){
   const total = k === 'emergency' ? fmt(sum(items,'saved')) + ' of ' + fmt(plan.emergencyTarget)
               : k === 'goals' ? fmt(sum(items,'saved')) + ' of ' + fmt(sum(items,'target'))
               : k === 'notes' ? items.length + (items.length === 1 ? ' note' : ' notes') : fmt(sum(items,'amount'));
-  const rows = items.map((it, i) => {
+  const rows = (k === 'goals' ? emergencyGoalRow() : '') + items.map((it, i) => {
     let sub = 'Tap to edit', amt = '', bar = '';
     if(k === 'expenses' || k === 'investments'){ sub = it.fixed ? 'Fixed monthly' + (it.balance ? ' · balance ' + fmt(it.balance) : '') : pct(it.amount) + '% of salary'; amt = fmt(it.amount); }
     if(k === 'emergency'){
@@ -276,11 +296,11 @@ function sectionHtml(k){
     if(k === 'goals'){
       const p = it.target > 0 ? Math.min(100, it.saved / it.target * 100) : 0;
       const left = monthsUntil(it.date);
-      const need = it.target > 0 && it.date && left > 0 ? Math.max(0, (it.target - it.saved) / left) : 0;
-      sub = !(it.target > 0) ? 'Set a target amount'
-          : !it.date ? fmt(it.saved) + ' of ' + fmt(it.target)
-          : left > 0 ? 'By ' + fmtMonth(it.date) + ' · ' + fmt(need) + '/mo needed'
-          : 'Target month has passed';
+      const need = it.target > 0 && it.date && left > 0 ? Math.max(0, Math.round((it.target - it.saved) / left / 1000) * 1000) : 0;
+      const setAside = Number(it.monthly) > 0 ? 'Set aside ' + fmt(it.monthly) + '/mo' : '';
+      const needTxt = it.target > 0 && it.date ? (left > 0 ? 'Needs ' + fmt(need) + '/mo by ' + fmtMonth(it.date) : 'Target month has passed') : '';
+      const fallback = it.target > 0 ? fmt(it.saved) + ' of ' + fmt(it.target) : 'Set a target amount';
+      sub = [setAside, needTxt].filter(Boolean).join(' · ') || fallback;
       amt = it.target > 0 ? Math.floor(p) + '%' : '';
       bar = it.target > 0 ? `<div class="bar"><i style="width:${p}%"></i></div>` : '';
     }
@@ -295,9 +315,10 @@ function sectionHtml(k){
 }
 
 function heroBar(spent, inv, goals, left){
+  const fmtK = n => '₹' + (Math.round(n / 1000) * 1000).toLocaleString('en-IN');
   const S = plan.salary || 1;
   const parts = [['Expenses', spent, '#f87171'], ['Investments', inv, '#60a5fa'], ['Goals', goals, '#fbbf24'], ['Surplus', Math.max(0, left), '#34d399']];
-  return `<div class="hstats">${parts.map(([n, v, c]) => `<div><b style="color:${c}">${pctOf(v)}</b><span>${n}</span></div>`).join('')}</div>`;
+  return `<div class="hstats">${parts.map(([n, v, c]) => `<div><b style="color:${c}">${pctOf(v)}</b><span>${n}</span><em>${fmt(v)}</em></div>`).join('')}</div>`;
 }
 
 function homeView(){
@@ -369,7 +390,7 @@ function ruleCaps(){
   return { essentials: r(S*0.55), guilt: r(S*0.05), investing: r(S*0.10), shortterm: r(S*0.15), longterm: r(S*0.15) };
 }
 function isTravelExp(e){ return /^vacation$/i.test(String(e.name || '').trim()); }
-function goalsMonthly(){ return sum(plan.goals || [], 'monthly'); }
+function goalsMonthly(){ return sum(plan.goals || [], 'monthly') + (Number(plan.emergencyMonthly) || 0); }
 const BUCKETS = ['emergency','investing','longterm'];
 function bucketOf(i){ return BUCKETS.includes(i.bucket) ? i.bucket : 'investing'; }
 function invList(){
@@ -557,7 +578,6 @@ function settingsView(){
     <div class="group-h"><b>Plan rules</b></div>
     <div class="sec"><div class="sec-body">
       ${rule('salary','Monthly salary', fmt(plan.salary))}
-      ${rule('emergencyTarget','Emergency fund goal', fmt(plan.emergencyTarget))}
       ${rule('withdrawal','Withdrawal order', esc(plan.withdrawal))}
     </div></div>
     ${backupSection()}
@@ -595,7 +615,20 @@ function openEditor(opts){
     (opts.k ? `<button class="btn danger" data-act="delete">Delete</button>` : '');
   document.getElementById('wrap').classList.add('open');
 }
-function closeSheet(){ document.getElementById('wrap').classList.remove('open'); editing = null; render(); }
+function isEmptyItem(it){
+  return Object.entries(it).every(([f, v]) => {
+    if(f === 'bucket' || f === 'weight') return true;
+    if(f === 'name') return !String(v).trim() || /^New /.test(String(v).trim());
+    if(f === 'date') return !v;
+    return !(Number(v) > 0);
+  });
+}
+function closeSheet(){
+  if(editing && editing.isNew && editing.k && plan[editing.k] && plan[editing.k][editing.i] && isEmptyItem(plan[editing.k][editing.i])){
+    plan[editing.k].splice(editing.i, 1);
+  }
+  document.getElementById('wrap').classList.remove('open'); editing = null; render();
+}
 
 document.addEventListener('input', e => {
   const f = e.target.dataset.ed;
@@ -652,12 +685,13 @@ document.addEventListener('click', e => {
       const k = el.dataset.k;
       plan[k].push({...SEC[k].blank}); openSecs[k] = true;
       render();
-      return openEditor({k, i: plan[k].length - 1});
+      return openEditor({k, i: plan[k].length - 1, isNew: true});
     }
     case 'go-stats': tab = 'stats'; render(); window.scrollTo(0,0); return;
     case 'export': exportBackup(); return;
     case 'pick-file': document.getElementById('import-file').click(); return;
     case 'restore': restoreBackup(); return;
+    case 'go-emergency': openSecs.emergency = true; tab = 'home'; render(); window.scrollTo(0,0); return;
     case 'done': return closeSheet();
     case 'delete': plan[editing.k].splice(editing.i, 1); return closeSheet();
     case 'reset':
