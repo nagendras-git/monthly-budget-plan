@@ -113,7 +113,7 @@ html[data-size="l"] body{font-size:17px}
 .field{min-width:0}
 .field input[type="month"],.field input[type="date"]{-webkit-appearance:none;appearance:none;display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box;text-align:left;min-height:46px}
 .hstats em{display:block;font-style:normal;font-size:13px;font-weight:600;color:var(--text);margin-top:4px}
-.tag{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--field);margin-top:4px}
+.tag{display:block;font-size:12px;font-weight:600;padding:0;margin-top:4px}
 .pill-btn{display:inline-block;font-size:13px;font-weight:600;color:var(--accent);border:1px solid var(--accent);border-radius:999px;padding:4px 12px}
 </style>
 </head>
@@ -261,6 +261,8 @@ function emergencyGoalRow(){
   </div>`;
 }
 
+const NOTE_NAMES = ['Debt-free lifestyle','₹65K Indian Equity SIPs','₹10K International Equity','₹1.5L Annual PPF'];
+const BUCKET_OF = { 'Kotak Arbitrage':'emergency', 'PPF':'investing', 'ICICI Nifty 50':'longterm', 'ICICI Nifty Next 50':'longterm', 'Motilal Oswal Midcap 150':'longterm', 'Bandhan Small Cap':'longterm', 'VOO (S&P 500)':'investing' };
 function migrateInv(){
   if(!plan.v4){
     plan.autoRule = false;
