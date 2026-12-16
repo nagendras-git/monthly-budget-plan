@@ -207,10 +207,6 @@ function emergencyHome(){
     <summary><span class="sec-title lbl-ic">${ic('shield')}Emergency fund</span><span class="badge">${plan.emergency.length}</span></summary>
     <div class="sec-body">
       <div class="pad" style="border-top:0"><span class="muted">Goal</span><span class="num" data-act="edit-field" data-k="emergencyTarget">${fmt(T)}</span></div>
-      <div class="pad"><span class="muted">Count this month</span><span class="num" data-act="edit-field" data-k="emergencyStart">${plan.emergencyStart === 'Start next month' ? 'Start next month' : 'Include this month'}</span></div>
-      <div class="pad"><span class="muted">Target month</span><span class="num" data-act="edit-field" data-k="emergencyDate">${plan.emergencyDate ? fmtMonth(plan.emergencyDate) : 'Set'}</span></div>
-      <div class="pad"><span class="muted">Monthly set-aside</span><span class="num" data-act="edit-field" data-k="emergencyMonthly">${fmt(Number(plan.emergencyMonthly) || 0)}</span></div>
-      <div class="pad"><span class="muted">Monthly needed</span><span class="num">${needVal}</span></div>
       <div class="pad" data-act="go-stats" style="cursor:pointer"><span class="muted">Total balance</span><span class="num">${fmt(S)} · ${pctTxt} of goal ›</span></div>
       <button class="btn ghost" data-act="add" data-k="emergency">+ Add fund</button>
       <button class="btn ghost" data-act="go-stats">View details in Stats</button>
@@ -249,27 +245,19 @@ function fundGoalRow(it, i){
 function emergencyGoalRow(){
   const S = sum(plan.emergency, 'saved'), T = plan.emergencyTarget || 0;
   const p = T > 0 ? Math.min(100, S / T * 100) : 0;
-  const left = monthsUntil(plan.emergencyDate);
-  const n = payments(left, plan.emergencyStart);
-  const need = T > 0 && plan.emergencyDate && n >= 1 ? Math.max(0, Math.ceil((T - S) / n / 1000) * 1000) : 0;
   const c = FUND_COLORS[0];
-  let big, label;
-  if(Number(plan.emergencyMonthly) > 0){ big = fmt(plan.emergencyMonthly); label = 'set aside / mo'; }
-  else if(need > 0){ big = fmt(need); label = 'needed / mo'; }
-  else if(T > 0 && S >= T){ big = 'Done'; label = 'goal reached'; }
-  else { big = ''; label = ''; }
-  const bigHtml = big
-    ? `<div class="num" style="font-size:17px;white-space:nowrap;max-width:none;overflow-wrap:normal">${big}</div><div class="sub" style="margin-top:2px">${label}</div>`
-    : `<span class="pill-btn">Set amount</span>`;
-  const line = `${fmt(S)} of ${fmt(T)}${plan.emergencyDate ? ' · ' + fmtMonth(plan.emergencyDate) : ''}`;
+  const pctTxt = p > 0 && p < 1 ? '<1%' : Math.floor(p) + '%';
   return `<div class="row" data-act="go-emergency" style="display:block;cursor:pointer">
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
       <div style="min-width:0"><div class="name">Emergency fund</div>
         <span class="tag" style="color:${c}">Stats</span></div>
-      <div style="text-align:right;flex-shrink:0;display:flex;align-items:center;gap:8px">${bigHtml}<span class="chev-r">›</span></div>
+      <div style="text-align:right;flex-shrink:0;display:flex;align-items:center;gap:8px">
+        <div class="num" style="font-size:17px;white-space:nowrap;max-width:none;overflow-wrap:normal">${pctTxt}</div>
+        <span class="chev-r">›</span>
+      </div>
     </div>
     <div class="bar" style="height:4px;margin-top:10px"><i style="width:${p}%;background:${c}"></i></div>
-    <div class="sub" style="margin-top:6px">${line}</div>
+    <div class="sub" style="margin-top:6px">${fmt(S)} of ${fmt(T)}</div>
   </div>`;
 }
 
@@ -427,10 +415,6 @@ function emergencyCard(){
         <div class="donut-c"><b>${Math.floor(pctAll)}%</b><span>of goal</span></div>
       </div>
       <div class="pad" style="border-top:0"><span class="muted">Goal</span><span class="num" data-act="edit-field" data-k="emergencyTarget">${fmt(T)}</span></div>
-      <div class="pad"><span class="muted">Count this month</span><span class="num" data-act="edit-field" data-k="emergencyStart">${plan.emergencyStart === 'Start next month' ? 'Start next month' : 'Include this month'}</span></div>
-      <div class="pad"><span class="muted">Target month</span><span class="num" data-act="edit-field" data-k="emergencyDate">${plan.emergencyDate ? fmtMonth(plan.emergencyDate) : 'Set'}</span></div>
-      <div class="pad"><span class="muted">Monthly set-aside</span><span class="num" data-act="edit-field" data-k="emergencyMonthly">${fmt(Number(plan.emergencyMonthly) || 0)}</span></div>
-      <div class="pad"><span class="muted">Monthly needed</span><span class="num">${needVal}</span></div>
       ${rows}
       <div class="pad"><span class="muted">Total balance</span><span class="num">${fmt(S)} · ${Math.floor(pctAll)}% of goal</span></div>
       <button class="btn ghost" data-act="add" data-k="emergency">+ Add fund</button>
