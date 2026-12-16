@@ -113,6 +113,8 @@ html[data-size="l"] body{font-size:17px}
 .field{min-width:0}
 .field input[type="month"],.field input[type="date"]{-webkit-appearance:none;appearance:none;display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box;text-align:left;min-height:46px}
 .hstats em{display:block;font-style:normal;font-size:13px;font-weight:600;color:var(--text);margin-top:4px}
+.tag{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--field);margin-top:4px}
+.pill-btn{display:inline-block;font-size:13px;font-weight:600;color:var(--accent);border:1px solid var(--accent);border-radius:999px;padding:4px 12px}
 </style>
 </head>
 <body>
@@ -216,27 +218,61 @@ function emergencyHome(){
   </details>`;
 }
 
+function fundGoalRow(it, i){
+  const T = Number(it.target) || 0, S = Number(it.saved) || 0;
+  const p = T > 0 ? Math.min(100, S / T * 100) : 0;
+  const left = monthsUntil(it.date);
+  const n = payments(left, it.startNow);
+  const need = T > 0 && it.date && n >= 1 ? Math.max(0, Math.ceil((T - S) / n / 1000) * 1000) : 0;
+  const c = FUND_COLORS[i % FUND_COLORS.length];
+  let big, label;
+  if(Number(it.monthly) > 0){ big = fmt(it.monthly); label = 'set aside / mo'; }
+  else if(need > 0){ big = fmt(need); label = 'needed / mo'; }
+  else if(T > 0 && S >= T){ big = 'Done'; label = 'goal reached'; }
+  else if(T > 0 && it.date && left < 0){ big = '—'; label = 'target month passed'; }
+  else { big = ''; label = ''; }
+  const bigHtml = big
+    ? `<div class="num" style="font-size:17px;white-space:nowrap;max-width:none;overflow-wrap:normal">${big}</div><div class="sub" style="margin-top:2px">${label}</div>`
+    : `<span class="pill-btn">Set amount</span>`;
+  const line = `${fmt(S)}${T > 0 ? ' of ' + fmt(T) : ''}${it.date ? ' · ' + fmtMonth(it.date) : ''}`;
+  return `<div class="row" data-act="open" data-k="goals" data-i="${i}" style="display:block;cursor:pointer">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+      <div style="min-width:0"><div class="name">${esc(it.name)}</div>
+        <span class="tag" style="color:${c}">${esc(it.gtype || 'Other')}</span></div>
+      <div style="text-align:right;flex-shrink:0">${bigHtml}</div>
+    </div>
+    <div class="bar" style="height:4px;margin-top:10px"><i style="width:${p}%;background:${c}"></i></div>
+    <div class="sub" style="margin-top:6px">${line}</div>
+  </div>`;
+}
+
 function emergencyGoalRow(){
   const S = sum(plan.emergency, 'saved'), T = plan.emergencyTarget || 0;
   const p = T > 0 ? Math.min(100, S / T * 100) : 0;
   const left = monthsUntil(plan.emergencyDate);
   const n = payments(left, plan.emergencyStart);
   const need = T > 0 && plan.emergencyDate && n >= 1 ? Math.max(0, Math.ceil((T - S) / n / 1000) * 1000) : 0;
-  const amt = Number(plan.emergencyMonthly) > 0 ? fmt(plan.emergencyMonthly) + '/mo set aside'
-    : need > 0 ? fmt(need) + '/mo needed'
-    : (T > 0 && plan.emergencyDate && left < 0) ? 'Target month passed'
-    : 'Set monthly amount';
-  const when = plan.emergencyDate ? ' · by ' + fmtMonth(plan.emergencyDate) : '';
   const c = FUND_COLORS[0];
+  let big, label;
+  if(Number(plan.emergencyMonthly) > 0){ big = fmt(plan.emergencyMonthly); label = 'set aside / mo'; }
+  else if(need > 0){ big = fmt(need); label = 'needed / mo'; }
+  else if(T > 0 && S >= T){ big = 'Done'; label = 'goal reached'; }
+  else { big = ''; label = ''; }
+  const bigHtml = big
+    ? `<div class="num" style="font-size:17px;white-space:nowrap;max-width:none;overflow-wrap:normal">${big}</div><div class="sub" style="margin-top:2px">${label}</div>`
+    : `<span class="pill-btn">Set amount</span>`;
+  const line = `${fmt(S)} of ${fmt(T)}${plan.emergencyDate ? ' · ' + fmtMonth(plan.emergencyDate) : ''}`;
   return `<div class="row" data-act="go-emergency" style="display:block;cursor:pointer">
-    <div class="fund-top"><span class="fund-name"><i class="sq" style="background:${c}"></i>Emergency fund <span class="muted" style="font-weight:500;font-size:12px">· linked</span></span><span class="num">${fmt(S)}</span></div>
-    <div class="bar"><i style="width:${p}%;background:${c}"></i></div>
-    <div class="fund-sub"><span>Target ${fmt(T)} · ${Math.floor(p)}% of target</span><span>${amt}${when}</span></div>
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+      <div style="min-width:0"><div class="name">Emergency fund</div>
+        <span class="tag" style="color:${c}">Stats</span></div>
+      <div style="text-align:right;flex-shrink:0;display:flex;align-items:center;gap:8px">${bigHtml}<span class="chev-r">›</span></div>
+    </div>
+    <div class="bar" style="height:4px;margin-top:10px"><i style="width:${p}%;background:${c}"></i></div>
+    <div class="sub" style="margin-top:6px">${line}</div>
   </div>`;
 }
 
-const NOTE_NAMES = ['Debt-free lifestyle','₹65K Indian Equity SIPs','₹10K International Equity','₹1.5L Annual PPF'];
-const BUCKET_OF = { 'Kotak Arbitrage':'emergency', 'PPF':'investing', 'ICICI Nifty 50':'longterm', 'ICICI Nifty Next 50':'longterm', 'Motilal Oswal Midcap 150':'longterm', 'Bandhan Small Cap':'longterm', 'VOO (S&P 500)':'investing' };
 function migrateInv(){
   if(!plan.v4){
     plan.autoRule = false;
@@ -314,12 +350,13 @@ function sectionHtml(k){
       amt = it.target > 0 ? Math.floor(p) + '%' : '';
       bar = it.target > 0 ? `<div class="bar"><i style="width:${p}%"></i></div>` : '';
     }
+    if(k === 'goals') return fundGoalRow(it, i);
     return `<div class="row" data-act="open" data-k="${k}" data-i="${i}"><div><div class="name">${esc(it.name)}</div><div class="sub">${sub}</div>${bar}</div><div class="num">${amt}</div></div>`;
   }).join('');
   return `<details class="sec" data-sec="${k}" ${openSecs[k] ? 'open' : ''}>
     <summary><span class="sec-title lbl-ic">${ic(k === 'expenses' ? 'home' : k === 'investments' ? 'trend' : k === 'emergency' ? 'shield' : 'target')}${S.t}</span><span class="badge">${items.length}</span></summary>
-    <div class="sec-body">${rows || '<div class="empty">Nothing here yet.</div>'}
-      <div class="pad"><span class="muted">Total</span><span class="num">${total}</span></div>
+    <div class="sec-body">${k === 'goals' ? `<div class="pad" style="border-top:0;padding-top:4px"><span class="muted">Monthly committed</span><span class="num">${fmt(goalsMonthly())}/mo</span></div>` : ''}${rows || '<div class="empty">Nothing here yet.</div>'}
+      ${k === 'goals' ? '' : `<div class="pad"><span class="muted">Total</span><span class="num">${total}</span></div>`}
     <button class="btn ghost" data-act="add" data-k="${k}">+ ${S.add}</button>
     </div></details>`;
 }
@@ -641,7 +678,7 @@ function isEmptyItem(it){
     return !(Number(v) > 0);
   });
 }
-const GOAL_TYPES = ['Education','Travel','Investment','Other'];
+const GOAL_TYPES = ['Emergency fund','Education','Travel','Investment','Other'];
 function closeSheet(){
   if(editing && editing.isNew && editing.k && plan[editing.k] && plan[editing.k][editing.i] && isEmptyItem(plan[editing.k][editing.i])){
     plan[editing.k].splice(editing.i, 1);
