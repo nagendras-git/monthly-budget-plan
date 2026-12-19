@@ -115,6 +115,9 @@ html[data-size="l"] body{font-size:17px}
 .hstats em{display:block;font-style:normal;font-size:13px;font-weight:600;color:var(--text);margin-top:4px}
 .tag{display:block;font-size:12px;font-weight:600;padding:0;margin-top:4px}
 .pill-btn{display:inline-block;font-size:13px;font-weight:600;color:var(--accent);border:1px solid var(--accent);border-radius:999px;padding:4px 12px}
+.sheet{position:relative}
+.ph{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;color:var(--muted);pointer-events:none;font-size:16px}
+.sheet-x{position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:999px;border:0;background:var(--field);color:var(--muted);font-size:15px;cursor:pointer;display:grid;place-items:center}
 </style>
 </head>
 <body>
@@ -136,7 +139,7 @@ const SEC = {
   expenses:    { t: 'Expenses', one: 'expense', add: 'Add expense', f: { name: ['Name','text'], amount: ['Amount','number'] }, blank: { name: 'New expense', amount: 0 } },
   investments: { t: 'Investments', one: 'fund', add: 'Add fund', f: { name: ['Fund','text'], bucket: ['Bucket: emergency, investing or longterm','text'], weight: ['Share weight (auto split)','number'], amount: ['Amount (manual mode)','number'] }, blank: { name: 'New fund', bucket: 'investing', weight: 1, amount: 0 } },
   emergency:   { t: 'Emergency fund', one: 'fund', add: 'Add fund', f: { name: ['Fund','text'], target: ['Target','number'], saved: ['Amount so far','number'] }, blank: { name: 'New fund', target: 0, saved: 0 } },
-  goals:       { t: 'Goals', one: 'goal', add: 'Add goal', f: { name: ['Goal','text'], target: ['Target amount','number'], saved: ['Amount so far','number'], date: ['Target month','month'], monthly: ['Monthly set-aside','number'], gtype: ['Goal type','select'], startMonth: ['Saving starts','month'] }, blank: { name: 'New goal', target: 0, saved: 0, date: '', monthly: 0, gtype: 'Other' } },
+  goals:       { t: 'Goals', one: 'goal', add: 'Add goal', f: { name: ['Goal','text'], target: ['Target amount','number'], saved: ['Amount so far','number'], date: ['Target month','month'], monthly: ['Monthly set-aside','number'], gtype: ['Goal type','select'], startMonth: ['Saving from','month'] }, blank: { name: 'New goal', target: 0, saved: 0, date: '', monthly: 0, gtype: 'Other' } },
   notes:       { t: 'Notes', one: 'note', add: 'Add note', f: { name: ['Note','text'] }, blank: { name: 'New note' } }
 };
 const FIELDS = {
@@ -549,7 +552,7 @@ function statsView(){
     <div class="top"><div class="label">Overview</div><div class="title">Stats</div></div>
     <div class="group-h"><b>Where your money goes</b><span class="yr">% of take-home pay</span></div>
     <div class="sec"><div class="sec-body">
-      ${row('Expenses', fmt(spent) + ' · ' + pctOf(spent))}${row('Investments', fmt(inv) + ' · ' + pctOf(inv))}${row('Goal set-asides', fmt(goalsMonthly()) + ' · ' + pctOf(goalsMonthly()))}${row('Surplus', fmt(left) + ' · ' + pctOf(left))}
+      ${row('Expenses', fmt(spent) + ' · ' + pctOf(spent))}${row('Investments', fmt(inv) + ' · ' + pctOf(inv))}${row('Goals', fmt(goalsMonthly()) + ' · ' + pctOf(goalsMonthly()))}${row('Surplus', fmt(left) + ' · ' + pctOf(left))}
     </div></div>
     ${emergencyCard()}`;
 }
@@ -648,16 +651,19 @@ function editorFields(){
   if(editing.f){ const [label, type] = FIELDS[editing.f]; return [{f:editing.f, label, type}]; }
   return Object.entries(SEC[editing.k].f).filter(([f]) => editing.k !== 'investments' || (plan.autoRule !== false ? f !== 'amount' : f !== 'weight')).map(([f,[label,type]]) => ({f, label, type}));
 }
-function readField(f){ return editing.f ? plan[f] : plan[editing.k][editing.i][f]; }
+function readField(f){
+  const v = editing.f ? plan[f] : plan[editing.k][editing.i][f];
+  return v;
+}
 function writeField(f, v){ if(editing.f) plan[f] = v; else plan[editing.k][editing.i][f] = v; }
 
 function openEditor(opts){
   editing = opts;
   const title = opts.k ? 'Edit ' + SEC[opts.k].one : FIELDS[opts.f][0];
-  document.getElementById('sheet').innerHTML = `<h2>${title}</h2>` +
+  document.getElementById('sheet').innerHTML = `<button class="sheet-x" data-act="done" aria-label="Close">✕</button><h2>${title}</h2>` +
     editorFields().map(({f,label,type}) => type === 'select'
       ? `<div class="field"><label for="ed-${f}">${label}</label><select id="ed-${f}" data-ed="${f}" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text);font:inherit;font-size:16px">${(f === 'gtype' ? GOAL_TYPES : ['Include this month','Start next month']).map(t => `<option ${readField(f) === t ? 'selected' : ''}>${t}</option>`).join('')}</select></div>`
-      : `<div class="field"><label for="ed-${f}">${label}</label><input id="ed-${f}" data-ed="${f}" type="${type}" ${type === 'number' ? 'inputmode="numeric"' : ''} value="${esc(readField(f))}"></div>`).join('') +
+      : `<div class="field"><label for="ed-${f}">${label}</label><div style="position:relative"><input id="ed-${f}" data-ed="${f}" type="${type}" ${type === 'number' ? 'inputmode="numeric"' : ''} value="${esc(readField(f))}">${type === 'month' && !readField(f) ? '<span class="ph">Tap to set date</span>' : ''}</div></div>`).join('') +
     `<button class="btn primary" data-act="done">Done</button>` +
     (opts.k ? `<button class="btn danger" data-act="delete">Delete</button>` : '');
   document.getElementById('wrap').classList.add('open');
@@ -678,9 +684,11 @@ function closeSheet(){
   document.getElementById('wrap').classList.remove('open'); editing = null; render();
 }
 
+function hideHint(el){ const ph = el.parentElement && el.parentElement.querySelector('.ph'); if(ph && el.value) ph.remove(); }
 document.addEventListener('input', e => {
   const f = e.target.dataset.ed;
   if(!f || !editing) return;
+  hideHint(e.target);
   writeField(f, e.target.type === 'number' ? (Number(e.target.value) || 0) : e.target.value);
   render();
 });
@@ -716,6 +724,8 @@ document.addEventListener('change', e => {
     render();
   }
 });
+
+document.addEventListener('change', e => { if(e.target.dataset && e.target.dataset.ed) hideHint(e.target); });
 
 document.addEventListener('toggle', e => {
   if(e.target.dataset && e.target.dataset.sec) openSecs[e.target.dataset.sec] = e.target.open;
