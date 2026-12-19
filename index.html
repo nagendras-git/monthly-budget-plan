@@ -136,7 +136,7 @@ const SEC = {
   expenses:    { t: 'Expenses', one: 'expense', add: 'Add expense', f: { name: ['Name','text'], amount: ['Amount','number'] }, blank: { name: 'New expense', amount: 0 } },
   investments: { t: 'Investments', one: 'fund', add: 'Add fund', f: { name: ['Fund','text'], bucket: ['Bucket: emergency, investing or longterm','text'], weight: ['Share weight (auto split)','number'], amount: ['Amount (manual mode)','number'] }, blank: { name: 'New fund', bucket: 'investing', weight: 1, amount: 0 } },
   emergency:   { t: 'Emergency fund', one: 'fund', add: 'Add fund', f: { name: ['Fund','text'], target: ['Target','number'], saved: ['Amount so far','number'] }, blank: { name: 'New fund', target: 0, saved: 0 } },
-  goals:       { t: 'Goals', one: 'goal', add: 'Add goal', f: { name: ['Goal','text'], target: ['Target amount','number'], saved: ['Amount so far','number'], date: ['Target month','month'], monthly: ['Monthly set-aside','number'], gtype: ['Goal type','select'], startNow: ['Count this month','select'] }, blank: { name: 'New goal', target: 0, saved: 0, date: '', monthly: 0, gtype: 'Other' } },
+  goals:       { t: 'Goals', one: 'goal', add: 'Add goal', f: { name: ['Goal','text'], target: ['Target amount','number'], saved: ['Amount so far','number'], date: ['Target month','month'], monthly: ['Monthly set-aside','number'], gtype: ['Goal type','select'], startMonth: ['Saving starts','month'] }, blank: { name: 'New goal', target: 0, saved: 0, date: '', monthly: 0, gtype: 'Other' } },
   notes:       { t: 'Notes', one: 'note', add: 'Add note', f: { name: ['Note','text'] }, blank: { name: 'New note' } }
 };
 const FIELDS = {
@@ -218,7 +218,7 @@ function fundGoalRow(it, i){
   const T = Number(it.target) || 0, S = Number(it.saved) || 0;
   const p = T > 0 ? Math.min(100, S / T * 100) : 0;
   const left = monthsUntil(it.date);
-  const n = payments(left, it.startNow);
+  const n = payments(left, it.startMonth || it.startNow);
   const need = T > 0 && it.date && n >= 1 ? Math.max(0, Math.ceil((T - S) / n / 1000) * 1000) : 0;
   const c = FUND_COLORS[i % FUND_COLORS.length];
   let big, label;
@@ -226,6 +226,7 @@ function fundGoalRow(it, i){
   else if(need > 0){ big = fmt(need); label = 'needed / mo'; }
   else if(T > 0 && S >= T){ big = 'Done'; label = 'goal reached'; }
   else if(T > 0 && it.date && left < 0){ big = '—'; label = 'target month passed'; }
+  else if(T > 0 && it.date && n < 1){ big = '—'; label = 'check saving start'; }
   else { big = ''; label = ''; }
   const bigHtml = big
     ? `<div class="num" style="font-size:17px;white-space:nowrap;max-width:none;overflow-wrap:normal">${big}</div><div class="sub" style="margin-top:2px">${label}</div>`
@@ -332,7 +333,7 @@ function sectionHtml(k){
       const left = monthsUntil(it.date);
       const need = it.target > 0 && it.date && left > 0 ? Math.max(0, Math.round((it.target - it.saved) / left / 1000) * 1000) : 0;
       const monthsLeft = monthsUntil(it.date);
-      const goalNeed = it.target > 0 && it.date && payments(monthsLeft, it.startNow) >= 1 ? Math.max(0, Math.ceil((it.target - it.saved) / payments(monthsLeft, it.startNow) / 1000) * 1000) : null;
+      const goalNeed = it.target > 0 && it.date && payments(monthsLeft, it.startMonth || it.startNow) >= 1 ? Math.max(0, Math.ceil((it.target - it.saved) / payments(monthsLeft, it.startMonth || it.startNow) / 1000) * 1000) : null;
       const amountTxt = Number(it.monthly) > 0 ? fmt(it.monthly) + '/mo set aside'
         : goalNeed !== null ? (goalNeed > 0 ? fmt(goalNeed) + '/mo needed' : 'Goal reached')
         : 'Set monthly amount';
@@ -429,7 +430,12 @@ function ruleCaps(){
   return { essentials: r(S*0.55), guilt: r(S*0.05), investing: r(S*0.10), shortterm: r(S*0.15), longterm: r(S*0.15) };
 }
 function isTravelExp(e){ return /^vacation$/i.test(String(e.name || '').trim()); }
-function payments(monthsLeft, startNow){ return monthsLeft + (startNow === 'Start next month' ? 0 : 1); }
+function payments(monthsLeft, start){
+  let off = 0;
+  if(/^\d{4}-\d{2}$/.test(String(start || ''))) off = monthsUntil(start);
+  else if(start === 'Start next month') off = 1;
+  return monthsLeft - off + 1;
+}
 function goalsMonthly(){ return sum(plan.goals || [], 'monthly') + (Number(plan.emergencyMonthly) || 0); }
 const BUCKETS = ['emergency','investing','longterm'];
 function bucketOf(i){ return BUCKETS.includes(i.bucket) ? i.bucket : 'investing'; }
