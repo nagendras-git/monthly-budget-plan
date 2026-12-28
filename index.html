@@ -190,7 +190,7 @@ function savePrefs(){ try{ localStorage.setItem(PK, JSON.stringify(prefs)); }cat
 let plan = load(KEY, defaults());
 let prefs = load(PK, {theme:'system', size:'m'});
 let tab = 'home';
-let openSecs = {expenses:true};
+let openSecs = {};
 let editing = null;
 let armed = false;
 
@@ -544,23 +544,10 @@ function ruleCheckHtml(){
 const pctOf = v => plan.salary > 0 ? Math.round(v / plan.salary * 100) + '%' : '0%';
 
 function statsView(){
-  const spent = sum(plan.expenses,'amount'), inv = sum(invList(),'amount');
-  const left = plan.salary - spent - inv - goalsMonthly();
-  const remaining = plan.emergency.reduce((t,it) => t + Math.max(0, it.target - it.saved), 0);
-  const row = (a, b) => `<div class="row" style="cursor:default"><div><div class="name">${a}</div></div><div class="num">${b}</div></div>`;
   return `
     <div class="top"><div class="label">Overview</div><div class="title">Stats</div></div>
-    <div class="group-h"><b>Where your money goes</b><span class="yr">% of take-home pay</span></div>
-    <div class="sec"><div class="sec-body">
-      ${row('Expenses', fmt(spent) + ' · ' + pctOf(spent))}${row('Investments', fmt(inv) + ' · ' + pctOf(inv))}${row('Goals', fmt(goalsMonthly()) + ' · ' + pctOf(goalsMonthly()))}${row('Surplus', fmt(left) + ' · ' + pctOf(left))}
-    </div></div>
     ${emergencyCard()}`;
 }
-
-let backupMsg = '';
-let backupText = '';
-let importDraft = null;
-let restoreArmed = false;
 
 function backupSection(){
   return `
