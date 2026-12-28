@@ -549,6 +549,11 @@ function statsView(){
     ${emergencyCard()}`;
 }
 
+let backupMsg = '';
+let backupText = '';
+let importDraft = null;
+let restoreArmed = false;
+
 function backupSection(){
   return `
     <div class="group-h"><b>Backup</b></div>
